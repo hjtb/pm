@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Board",
+  "description": "A user's Kanban board, stored as JSON in boards.data. Matches the frontend BoardData type.",
+  "type": "object",
+  "required": ["columns", "cards"],
+  "additionalProperties": false,
+  "properties": {
+    "columns": {
+      "description": "The five fixed columns, in display order. Ids never change; titles can be renamed.",
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/column" }
+    },
+    "cards": {
+      "description": "All cards on the board, keyed by card id.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/card" }
+    }
+  },
+  "$defs": {
+    "column": {
+      "type": "object",
+      "required": ["id", "title", "cardIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": ["col-backlog", "col-discovery", "col-progress", "col-review", "col-done"]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "cardIds": {
+          "description": "Ids of the cards in this column, in display order.",
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "required": ["id", "title", "details"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "details": { "type": "string" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "columns": [
+        { "id": "col-backlog", "title": "Backlog", "cardIds": ["card-1"] },
+        { "id": "col-discovery", "title": "Discovery", "cardIds": [] },
+        { "id": "col-progress", "title": "In Progress", "cardIds": [] },
+        { "id": "col-review", "title": "Review", "cardIds": [] },
+        { "id": "col-done", "title": "Done", "cardIds": [] }
+      ],
+      "cards": {
+        "card-1": {
+          "id": "card-1",
+          "title": "Align roadmap themes",
+          "details": "Draft quarterly themes with impact statements and metrics."
+        }
+      }
+    }
+  ]
+}

@@ -108,12 +108,12 @@ Success criteria: the board is only visible after signing in; sign out works; al
 
 ## Part 5: Database modeling
 
-- [ ] Write `docs/DATABASE.md` describing the approach:
+- [x] Write `docs/DATABASE.md` describing the approach:
   - `users` table: `id`, `username` (unique), `created_at`
   - `boards` table: `id`, `user_id` (unique, foreign key), `data` (JSON text in the `BoardData` shape), `updated_at`
   - One board per user for the MVP; the schema supports many users
   - The database file is created on startup if missing; a user's board is seeded with the default five columns on first read
-- [ ] Write `docs/board.schema.json`: a JSON Schema for the board blob, matching the frontend `BoardData` type
+- [x] Write `docs/board.schema.json`: a JSON Schema for the board blob, matching the frontend `BoardData` type
 - [ ] User reviews and approves the database design
 
 Success criteria: user signs off on `docs/DATABASE.md` and `docs/board.schema.json`.
