@@ -9,7 +9,8 @@ Python FastAPI app, managed with uv.
 - `app/models.py` - Pydantic `Card`, `Column`, `Board` with consistency validation (fixed column ids in order, every card in exactly one column, keys match ids); `DEFAULT_BOARD` seed
 - `app/db.py` - SQLite via `sqlite3`; file at `DB_PATH` (default `data/app.db`); tables created on each connect if missing; `get_board` (creates user and seeds default board on first read), `save_board`. See `docs/DATABASE.md`
 - `app/board.py` - board routes
-- `app/ai.py` - OpenRouter client (OpenAI SDK, `OPENROUTER_API_KEY`), model `openai/gpt-oss-120b`; `complete(messages)` returns the reply text
+- `app/ai.py` - OpenRouter client (OpenAI SDK, `OPENROUTER_API_KEY`), model `openai/gpt-oss-120b`. `complete(messages)` returns plain text. `chat(board, history, message)` sends the system prompt with the board, the history and the message, requesting strict structured output `{reply, board | null}` with `provider.require_parameters` so OpenRouter only routes to providers that support it. The AI sees and returns a nested board (columns containing card lists, since strict schemas cannot express the `cards` dict); `to_ai_board` / `from_ai_board` convert, and `from_ai_board` applies the normal `Board` validation. An invalid AI board is not applied and a note is added to the reply
+- `app/chat.py` - chat route; saves the AI's board when it returns one
 - `tests/` - pytest tests using FastAPI's `TestClient`; `conftest.py` points `STATIC_DIR` at a temporary folder, gives each test its own `DB_PATH`, and provides a signed-in `client` fixture
 
 ## Routes
@@ -20,6 +21,7 @@ Python FastAPI app, managed with uv.
 - `GET /api/me` - `{username}` or 401
 - `GET /api/board` - the signed-in user's board (401 if signed out)
 - `PUT /api/board` - replace the whole board; 422 if invalid, 401 if signed out
+- `POST /api/chat` - `{message, history: [{role: user|assistant, content}]}` returns `{reply, board | null}`; `board` is the saved board when the AI changed it
 
 ## Commands
 

@@ -166,11 +166,11 @@ Success criteria: the live test passes with the real key; default test runs make
 
 ## Part 9: AI with the Kanban board
 
-- [ ] `POST /api/chat` takes `{message, history}` where `history` is a list of `{role, content}`; requires sign in
-- [ ] The backend builds the messages: a system prompt explaining the board format and what the AI may do (create, edit, move, delete cards; rename columns; not add or remove columns), the current board JSON, the history, then the user's message
-- [ ] Structured output schema: `{"reply": string, "board": Board | null}`; `board` is the complete updated board when the AI changes it
-- [ ] If `board` is present, validate it with the Part 6 models and save it; if invalid, do not save and still return the reply
-- [ ] Response: `{"reply": ..., "board": ...}` where `board` is the saved board or null
+- [x] `POST /api/chat` takes `{message, history}` where `history` is a list of `{role, content}`; requires sign in
+- [x] The backend builds the messages: a system prompt explaining the board format and what the AI may do (create, edit, move, delete cards; rename columns; not add or remove columns), the current board JSON, the history, then the user's message
+- [x] Structured output schema: `{"reply": string, "board": Board | null}`; `board` is the complete updated board when the AI changes it. The AI uses a nested form (cards listed inside columns) because strict schemas cannot express the `cards` dict; the backend converts it
+- [x] If `board` is present, validate it with the Part 6 models and save it; if invalid, do not save and return the reply with a note that the change could not be applied
+- [x] Response: `{"reply": ..., "board": ...}` where `board` is the saved board or null
 
 Tests (pytest, AI mocked):
 - Reply with no board change leaves the database unchanged
