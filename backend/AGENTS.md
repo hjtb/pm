@@ -9,6 +9,7 @@ Python FastAPI app, managed with uv.
 - `app/models.py` - Pydantic `Card`, `Column`, `Board` with consistency validation (fixed column ids in order, every card in exactly one column, keys match ids); `DEFAULT_BOARD` seed
 - `app/db.py` - SQLite via `sqlite3`; file at `DB_PATH` (default `data/app.db`); tables created on each connect if missing; `get_board` (creates user and seeds default board on first read), `save_board`. See `docs/DATABASE.md`
 - `app/board.py` - board routes
+- `app/ai.py` - OpenRouter client (OpenAI SDK, `OPENROUTER_API_KEY`), model `openai/gpt-oss-120b`; `complete(messages)` returns the reply text
 - `tests/` - pytest tests using FastAPI's `TestClient`; `conftest.py` points `STATIC_DIR` at a temporary folder, gives each test its own `DB_PATH`, and provides a signed-in `client` fixture
 
 ## Routes
@@ -23,7 +24,8 @@ Python FastAPI app, managed with uv.
 ## Commands
 
 - `uv sync` - install dependencies
-- `uv run pytest` - run tests
+- `uv run pytest` - run tests (no network calls; tests marked `live` are skipped)
+- `uv run --env-file ../.env pytest -m live` - run the live OpenRouter tests
 - `uv run uvicorn app.main:app --reload` - run locally on port 8000 (copy `frontend/out` to `backend/static` first)
 
 In Docker, the app runs from `/app` with the same layout.

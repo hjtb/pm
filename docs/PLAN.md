@@ -153,10 +153,10 @@ Success criteria: the board is fully persistent across reloads and container res
 
 ## Part 8: AI connectivity
 
-- [ ] Add the `openai` package; `app/ai.py` creates a client with `base_url="https://openrouter.ai/api/v1"` and `OPENROUTER_API_KEY`
-- [ ] Model `openai/gpt-oss-120b`
-- [ ] A `complete(messages)` function returning the response text
-- [ ] Confirm the model supports structured outputs (`response_format` with a JSON schema) through OpenRouter, needed for Part 9; if not, report back to the user before continuing
+- [x] Add the `openai` package; `app/ai.py` creates a client with `base_url="https://openrouter.ai/api/v1"` and `OPENROUTER_API_KEY`
+- [x] Model `openai/gpt-oss-120b`
+- [x] A `complete(messages)` function returning the response text
+- [x] Confirm the model supports structured outputs (`response_format` with a JSON schema) through OpenRouter, needed for Part 9; if not, report back to the user before continuing. Confirmed: strict `json_schema` works, returning either a full board or null. Part 9 sends `provider: {"require_parameters": true}` so OpenRouter only routes to providers that support it
 
 Tests:
 - pytest unit test with the client mocked
