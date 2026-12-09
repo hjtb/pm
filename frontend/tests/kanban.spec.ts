@@ -38,6 +38,8 @@ test("adds a card and it persists", async ({ page }) => {
 
 test("moves a card between columns and it persists", async ({ page }) => {
   await page.goto("/");
+  // Close the chat so the whole board fits in the viewport for the drag.
+  await page.getByRole("button", { name: "Close chat" }).click();
   const card = page.getByTestId("card-card-1");
   const targetColumn = page.getByTestId("column-col-review");
   const cardBox = await card.boundingBox();

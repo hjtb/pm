@@ -184,16 +184,18 @@ Success criteria: the AI can make each kind of permitted change through `/api/ch
 
 ## Part 10: AI chat sidebar
 
-- [ ] `ChatSidebar` component on the right of the board, collapsible; message list, input and a purple send button
-- [ ] History kept in React state and sent with each request; a pending indicator while waiting
-- [ ] When the response includes a board, replace the board state so the UI refreshes immediately
-- [ ] Show an error message in the chat if the request fails
-- [ ] Styled with the project color scheme; works alongside the five-column layout
-- [ ] Update `frontend/AGENTS.md` and `backend/AGENTS.md`
+- [x] `ChatSidebar` component on the right of the board, collapsible; message list, input and a purple send button
+- [x] History kept in React state and sent with each request; a pending indicator while waiting
+- [x] When the response includes a board, replace the board state so the UI refreshes immediately
+- [x] Show an error message in the chat if the request fails
+- [x] Styled with the project color scheme; works alongside the five-column layout (columns have a 240px minimum width and the board scrolls horizontally when the panel is open on narrower screens)
+- [x] Update `frontend/AGENTS.md` and `backend/AGENTS.md`
 
 Tests:
 - Vitest (fetch mocked): sending a message shows the user message and the reply; history is sent on the second message; a returned board updates the columns
 - Playwright with the `/api/chat` route mocked: chat flow and board refresh
 - Manual check against the real AI: ask it to create, move, edit and delete cards and rename a column
+
+Open issue: in the manual check, create, move, edit and rename worked, but on delete the model replied that it had deleted the card while returning `board: null`, so nothing changed (reproduced through the backend). A stricter prompt was being measured when the OpenRouter account ran out of credit (free tier, 0 credits).
 
 Success criteria: chatting works end to end and AI board changes appear without a reload; all tests pass.
