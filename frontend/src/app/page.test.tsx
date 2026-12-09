@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Home from "@/app/page";
+import { initialData } from "@/lib/kanban";
 
 const mockFetch = (signedIn: boolean) => {
   let session = signedIn;
@@ -16,6 +17,9 @@ const mockFetch = (signedIn: boolean) => {
       return session
         ? Response.json({ username: "user" })
         : new Response(null, { status: 401 });
+    }
+    if (url === "/api/board") {
+      return Response.json(initialData);
     }
     if (url === "/api/logout") {
       session = false;

@@ -139,11 +139,11 @@ Success criteria: all backend tests pass; data survives a container restart (che
 
 ## Part 7: Frontend + Backend
 
-- [ ] `src/lib/api.ts` with `getBoard()` and `saveBoard(board)`
-- [ ] `KanbanBoard` loads the board from the API after sign in and shows a loading state until it arrives; remove `initialData` from the runtime path (keep it for tests only if needed)
-- [ ] After each change (move, rename, add, edit, delete) save the full board with `PUT /api/board`
-- [ ] Column renames save on blur rather than on every keystroke
-- [ ] Update `frontend/AGENTS.md`
+- [x] `src/lib/api.ts` with `getBoard()` and `saveBoard(board)`
+- [x] `KanbanBoard` loads the board from the API after sign in and shows a loading state until it arrives; `initialData` is no longer used at runtime (kept for tests)
+- [x] After each change (move, rename, add, edit, delete) save the full board with `PUT /api/board`
+- [x] Column renames save on blur or Enter rather than on every keystroke; an empty title reverts
+- [x] Update `frontend/AGENTS.md`
 
 Tests:
 - Vitest: with `fetch` mocked, the board renders from the API response and each action sends the expected `PUT`

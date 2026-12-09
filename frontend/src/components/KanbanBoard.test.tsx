@@ -1,51 +1,96 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { KanbanBoard } from "@/components/KanbanBoard";
+import { initialData, type BoardData } from "@/lib/kanban";
+
+let fetchMock: ReturnType<typeof vi.fn>;
+
+const savedBoards = (): BoardData[] =>
+  fetchMock.mock.calls
+    .filter(([, init]) => init?.method === "PUT")
+    .map(([, init]) => JSON.parse(init.body));
+
+const lastSaved = () => savedBoards().at(-1)!;
+
+const renderBoard = async () => {
+  render(<KanbanBoard onLogout={() => {}} />);
+  await screen.findAllByTestId(/column-/i);
+};
 
 const getFirstColumn = () => screen.getAllByTestId(/column-/i)[0];
 
+beforeEach(() => {
+  fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+    init?.method === "PUT" ? Response.json(JSON.parse(init.body as string)) : Response.json(initialData)
+  );
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("KanbanBoard", () => {
-  it("renders five columns", () => {
+  it("shows loading, then the board from the API", async () => {
     render(<KanbanBoard onLogout={() => {}} />);
-    expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
+    expect(screen.getByText(/loading board/i)).toBeInTheDocument();
+    expect(await screen.findAllByTestId(/column-/i)).toHaveLength(5);
+    expect(fetchMock).toHaveBeenCalledWith("/api/board");
+    expect(savedBoards()).toHaveLength(0);
   });
 
-  it("renames a column", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
-    const column = getFirstColumn();
-    const input = within(column).getByLabelText("Column title");
+  it("renames a column on blur and saves it", async () => {
+    await renderBoard();
+    const input = within(getFirstColumn()).getByLabelText("Column title");
     await userEvent.clear(input);
     await userEvent.type(input, "New Name");
+    expect(savedBoards()).toHaveLength(0);
+
+    await userEvent.tab();
     expect(input).toHaveValue("New Name");
+    expect(lastSaved().columns[0].title).toBe("New Name");
   });
 
-  it("adds and removes a card", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+  it("renames a column on Enter", async () => {
+    await renderBoard();
+    const input = within(getFirstColumn()).getByLabelText("Column title");
+    await userEvent.clear(input);
+    await userEvent.type(input, "Ideas{Enter}");
+    expect(lastSaved().columns[0].title).toBe("Ideas");
+  });
+
+  it("restores an empty column title without saving", async () => {
+    await renderBoard();
+    const input = within(getFirstColumn()).getByLabelText("Column title");
+    await userEvent.clear(input);
+    await userEvent.tab();
+    expect(input).toHaveValue("Backlog");
+    expect(savedBoards()).toHaveLength(0);
+  });
+
+  it("adds and removes a card, saving each change", async () => {
+    await renderBoard();
     const column = getFirstColumn();
-    const addButton = within(column).getByRole("button", {
-      name: /add a card/i,
-    });
-    await userEvent.click(addButton);
-
-    const titleInput = within(column).getByPlaceholderText(/card title/i);
-    await userEvent.type(titleInput, "New card");
-    const detailsInput = within(column).getByPlaceholderText(/details/i);
-    await userEvent.type(detailsInput, "Notes");
-
+    await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
+    await userEvent.type(within(column).getByPlaceholderText(/card title/i), "New card");
+    await userEvent.type(within(column).getByPlaceholderText(/details/i), "Notes");
     await userEvent.click(within(column).getByRole("button", { name: /add card/i }));
 
     expect(within(column).getByText("New card")).toBeInTheDocument();
+    const added = lastSaved();
+    const newId = added.columns[0].cardIds.at(-1)!;
+    expect(added.cards[newId]).toEqual({ id: newId, title: "New card", details: "Notes" });
 
-    const deleteButton = within(column).getByRole("button", {
-      name: /delete new card/i,
-    });
-    await userEvent.click(deleteButton);
-
+    await userEvent.click(
+      within(column).getByRole("button", { name: "Delete New card" })
+    );
     expect(within(column).queryByText("New card")).not.toBeInTheDocument();
+    expect(lastSaved().cards[newId]).toBeUndefined();
+    expect(lastSaved().columns[0].cardIds).not.toContain(newId);
   });
 
-  it("edits a card", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+  it("edits a card and saves it", async () => {
+    await renderBoard();
     const card = screen.getByTestId("card-card-1");
     await userEvent.click(
       within(card).getByRole("button", { name: /edit align roadmap themes/i })
@@ -61,10 +106,15 @@ describe("KanbanBoard", () => {
 
     expect(within(card).getByText("Updated title")).toBeInTheDocument();
     expect(within(card).getByText("Updated details")).toBeInTheDocument();
+    expect(lastSaved().cards["card-1"]).toEqual({
+      id: "card-1",
+      title: "Updated title",
+      details: "Updated details",
+    });
   });
 
-  it("cancels editing a card without changes", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+  it("cancels editing a card without saving", async () => {
+    await renderBoard();
     const card = screen.getByTestId("card-card-1");
     await userEvent.click(
       within(card).getByRole("button", { name: /edit align roadmap themes/i })
@@ -77,5 +127,6 @@ describe("KanbanBoard", () => {
 
     expect(within(card).getByText("Align roadmap themes")).toBeInTheDocument();
     expect(within(card).queryByText("Discarded")).not.toBeInTheDocument();
+    expect(savedBoards()).toHaveLength(0);
   });
 });

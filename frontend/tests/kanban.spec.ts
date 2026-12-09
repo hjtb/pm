@@ -1,10 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { initialData } from "../src/lib/kanban";
 
 test.beforeEach(async ({ page }) => {
   await page.request.post("/api/login", {
     data: { username: "user", password: "password" },
   });
+  await page.request.put("/api/board", { data: initialData });
 });
+
+const waitForSave = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/board") && response.request().method() === "PUT"
+  );
 
 test("loads the kanban board", async ({ page }) => {
   await page.goto("/");
@@ -12,17 +20,23 @@ test("loads the kanban board", async ({ page }) => {
   await expect(page.locator('[data-testid^="column-"]')).toHaveCount(5);
 });
 
-test("adds a card to a column", async ({ page }) => {
+test("adds a card and it persists", async ({ page }) => {
   await page.goto("/");
   const firstColumn = page.locator('[data-testid^="column-"]').first();
   await firstColumn.getByRole("button", { name: /add a card/i }).click();
   await firstColumn.getByPlaceholder("Card title").fill("Playwright card");
   await firstColumn.getByPlaceholder("Details").fill("Added via e2e.");
+  const saved = waitForSave(page);
   await firstColumn.getByRole("button", { name: /add card/i }).click();
+  await saved;
   await expect(firstColumn.getByText("Playwright card")).toBeVisible();
+
+  await page.reload();
+  await expect(firstColumn.getByText("Playwright card")).toBeVisible();
+  await expect(firstColumn.getByText("Added via e2e.")).toBeVisible();
 });
 
-test("moves a card between columns", async ({ page }) => {
+test("moves a card between columns and it persists", async ({ page }) => {
   await page.goto("/");
   const card = page.getByTestId("card-card-1");
   const targetColumn = page.getByTestId("column-col-review");
@@ -32,6 +46,7 @@ test("moves a card between columns", async ({ page }) => {
     throw new Error("Unable to resolve drag coordinates.");
   }
 
+  const saved = waitForSave(page);
   await page.mouse.move(
     cardBox.x + cardBox.width / 2,
     cardBox.y + cardBox.height / 2
@@ -43,29 +58,64 @@ test("moves a card between columns", async ({ page }) => {
     { steps: 12 }
   );
   await page.mouse.up();
+  await saved;
+  await expect(targetColumn.getByTestId("card-card-1")).toBeVisible();
+
+  await page.reload();
   await expect(targetColumn.getByTestId("card-card-1")).toBeVisible();
 });
 
-test("edits a card", async ({ page }) => {
+test("edits a card and it persists", async ({ page }) => {
   await page.goto("/");
   const card = page.getByTestId("card-card-2");
   await card.getByRole("button", { name: "Edit Gather customer signals", exact: true }).click();
   await card.getByLabel("Card title").fill("Edited in e2e");
   await card.getByLabel("Card details").fill("New details.");
+  const saved = waitForSave(page);
   await card.getByRole("button", { name: /save/i }).click();
+  await saved;
+
+  await page.reload();
   await expect(card.getByText("Edited in e2e")).toBeVisible();
   await expect(card.getByText("New details.")).toBeVisible();
 });
 
-test("deletes a card", async ({ page }) => {
+test("deletes a card and it persists", async ({ page }) => {
   await page.goto("/");
+  const saved = waitForSave(page);
   await page.getByRole("button", { name: "Delete Ship marketing page", exact: true }).click();
+  await saved;
+  await expect(page.getByTestId("card-card-7")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(5);
   await expect(page.getByTestId("card-card-7")).toHaveCount(0);
 });
 
-test("renames a column", async ({ page }) => {
+test("renames a column and it persists", async ({ page }) => {
   await page.goto("/");
   const input = page.getByTestId("column-col-done").getByLabel("Column title");
   await input.fill("Shipped");
-  await expect(input).toHaveValue("Shipped");
+  const saved = waitForSave(page);
+  await input.press("Enter");
+  await saved;
+
+  await page.reload();
+  await expect(page.getByTestId("column-col-done").getByLabel("Column title")).toHaveValue("Shipped");
+});
+
+test("board is unchanged after logging out and back in", async ({ page }) => {
+  await page.goto("/");
+  const saved = waitForSave(page);
+  await page.getByRole("button", { name: "Delete Ship marketing page", exact: true }).click();
+  await saved;
+
+  await page.getByRole("button", { name: /log out/i }).click();
+  await page.getByLabel("Username").fill("user");
+  await page.getByLabel("Password").fill("password");
+  await page.getByRole("button", { name: /sign in/i }).click();
+
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(5);
+  await expect(page.getByTestId("card-card-7")).toHaveCount(0);
+  await expect(page.getByTestId("card-card-1")).toBeVisible();
 });
