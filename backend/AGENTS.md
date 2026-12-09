@@ -6,7 +6,10 @@ Python FastAPI app, managed with uv.
 
 - `app/main.py` - FastAPI app; API routes under `/api`; static site mounted at `/` from `STATIC_DIR` (default `backend/static/`, gitignored). In Docker this holds the built frontend
 - `app/auth.py` - hardcoded sign in (`user` / `password`) stored in a signed session cookie (`SessionMiddleware`, secret from `SESSION_SECRET` or random at startup); `current_user` dependency for protected routes
-- `tests/` - pytest tests using FastAPI's `TestClient`; `conftest.py` points `STATIC_DIR` at a temporary folder
+- `app/models.py` - Pydantic `Card`, `Column`, `Board` with consistency validation (fixed column ids in order, every card in exactly one column, keys match ids); `DEFAULT_BOARD` seed
+- `app/db.py` - SQLite via `sqlite3`; file at `DB_PATH` (default `data/app.db`); tables created on each connect if missing; `get_board` (creates user and seeds default board on first read), `save_board`. See `docs/DATABASE.md`
+- `app/board.py` - board routes
+- `tests/` - pytest tests using FastAPI's `TestClient`; `conftest.py` points `STATIC_DIR` at a temporary folder, gives each test its own `DB_PATH`, and provides a signed-in `client` fixture
 
 ## Routes
 
@@ -14,6 +17,8 @@ Python FastAPI app, managed with uv.
 - `POST /api/login` - `{username, password}`; 401 on bad credentials
 - `POST /api/logout` - clears the session
 - `GET /api/me` - `{username}` or 401
+- `GET /api/board` - the signed-in user's board (401 if signed out)
+- `PUT /api/board` - replace the whole board; 422 if invalid, 401 if signed out
 
 ## Commands
 

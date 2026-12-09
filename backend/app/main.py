@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import auth
+from app import auth, board
 
 STATIC_DIR = Path(os.environ.get("STATIC_DIR", Path(__file__).parent.parent / "static"))
 
@@ -17,6 +17,7 @@ app.add_middleware(
     same_site="strict",
 )
 app.include_router(auth.router)
+app.include_router(board.router)
 
 
 @app.get("/api/health")

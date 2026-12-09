@@ -181,3 +181,6 @@ frontend/playwright-report/
 
 # Built frontend copied in for local runs
 backend/static/
+
+# SQLite database
+data/

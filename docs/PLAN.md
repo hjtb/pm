@@ -114,19 +114,19 @@ Success criteria: the board is only visible after signing in; sign out works; al
   - One board per user for the MVP; the schema supports many users
   - The database file is created on startup if missing; a user's board is seeded with the default five columns on first read
 - [x] Write `docs/board.schema.json`: a JSON Schema for the board blob, matching the frontend `BoardData` type
-- [ ] User reviews and approves the database design
+- [x] User reviews and approves the database design (keep the sample cards for new boards)
 
 Success criteria: user signs off on `docs/DATABASE.md` and `docs/board.schema.json`.
 
 ## Part 6: Backend
 
-- [ ] `app/models.py`: Pydantic models `Card`, `Column`, `Board`; validate that every card id in a column exists in `cards`, every card appears in exactly one column, and the column ids match the fixed five
-- [ ] `app/db.py`: create tables if missing at startup (sqlite3 from the standard library); `get_board(username)` creates the user and default board if needed; `save_board(username, board)`
-- [ ] `GET /api/board` returns the signed-in user's board
-- [ ] `PUT /api/board` validates and saves the full board, returns it; 422 on invalid boards
-- [ ] Both routes return 401 when not signed in
-- [ ] Database path from the `DB_PATH` env var, defaulting to `data/app.db`
-- [ ] Update `backend/AGENTS.md`
+- [x] `app/models.py`: Pydantic models `Card`, `Column`, `Board`; validate that every card id in a column exists in `cards`, every card appears in exactly one column, and the column ids match the fixed five
+- [x] `app/db.py`: create the file and tables if missing on each connection (sqlite3 from the standard library); `get_board(username)` creates the user and default board if needed; `save_board(username, board)`
+- [x] `GET /api/board` returns the signed-in user's board
+- [x] `PUT /api/board` validates and saves the full board, returns it; 422 on invalid boards
+- [x] Both routes return 401 when not signed in
+- [x] Database path from the `DB_PATH` env var, defaulting to `data/app.db`
+- [x] Update `backend/AGENTS.md`
 
 Tests (pytest, each test using a temporary database file):
 - Database created when missing; tables exist
