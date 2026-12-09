@@ -46,21 +46,22 @@ API routes live under `/api`. The static frontend is mounted at `/` after the AP
 - [x] Resolve open questions with the user (see Decisions)
 - [x] Enrich this document with checklists, tests and success criteria
 - [x] Create `frontend/AGENTS.md` describing the existing frontend
-- [ ] User reviews and approves this plan
+- [x] User reviews and approves this plan
 
 Success criteria: user approves the plan.
 
 ## Part 2: Scaffolding
 
-- [ ] Create `backend/` as a uv project (`pyproject.toml`, `uv.lock`) with FastAPI and uvicorn; pytest and httpx as dev dependencies
-- [ ] `app/main.py` with `GET /api/health` returning `{"status": "ok"}`
-- [ ] Serve a placeholder `static/index.html` at `/` that says hello world and calls `/api/health`, showing the result
-- [ ] `Dockerfile` (Python stage only for now) running `uv sync --frozen` and `uvicorn` on port 8000
-- [ ] `.dockerignore` (node_modules, .next, out, .venv, .env, data)
-- [ ] `scripts/start.sh` and `scripts/start.ps1`: build the image, remove any old `pm` container, run it detached with `-p 8000:8000`, `--env-file .env`, `-v pm-data:/app/data`
-- [ ] `scripts/stop.sh` and `scripts/stop.ps1`: stop and remove the `pm` container
-- [ ] Add `frontend/test-results/` and `frontend/playwright-report/` to `.gitignore`; remove the committed `test-results` file
-- [ ] Update `backend/AGENTS.md` and `scripts/AGENTS.md`
+- [x] Create `backend/` as a uv project (`pyproject.toml`, `uv.lock`) with FastAPI and uvicorn; pytest and httpx2 (required by Starlette's test client) as dev dependencies
+- [x] `app/main.py` with `GET /api/health` returning `{"status": "ok"}`
+- [x] Serve a placeholder `static/index.html` at `/` that says hello world and calls `/api/health`, showing the result
+- [x] `Dockerfile` (Python stage only for now) running `uv sync --frozen` and `uvicorn` on port 8000
+- [x] `.dockerignore` (node_modules, .next, out, .venv, .env, data)
+- [x] `scripts/start.sh` and `scripts/start.ps1`: build the image, remove any old `pm` container, run it detached with `-p 8000:8000`, `--env-file .env`, `-v pm-data:/app/data`
+- [x] `scripts/stop.sh` and `scripts/stop.ps1`: stop and remove the `pm` container
+- [x] Add `frontend/test-results/` and `frontend/playwright-report/` to `.gitignore`; remove the committed `test-results` file
+- [x] `.gitattributes` forcing LF for `*.sh` so the scripts work when checked out on Windows
+- [x] Update `backend/AGENTS.md` and `scripts/AGENTS.md`
 
 Tests:
 - pytest: `/api/health` returns 200 and the expected JSON; `/` returns the HTML page
