@@ -1,11 +1,22 @@
+import os
+import secrets
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
-STATIC_DIR = Path(__file__).parent.parent / "static"
+from app import auth
+
+STATIC_DIR = Path(os.environ.get("STATIC_DIR", Path(__file__).parent.parent / "static"))
 
 app = FastAPI()
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.environ.get("SESSION_SECRET") or secrets.token_hex(32),
+    same_site="strict",
+)
+app.include_router(auth.router)
 
 
 @app.get("/api/health")

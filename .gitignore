@@ -178,3 +178,6 @@ cython_debug/
 # Playwright
 frontend/test-results/
 frontend/playwright-report/
+
+# Built frontend copied in for local runs
+backend/static/

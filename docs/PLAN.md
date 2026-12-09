@@ -73,13 +73,15 @@ Success criteria:
 
 ## Part 3: Add in Frontend
 
-- [ ] Set `output: "export"` in `next.config.ts`; confirm `npm run build` produces `out/`
-- [ ] Add a Node build stage to the Dockerfile; copy `frontend/out` into the Python image as the static directory; remove the placeholder page
-- [ ] Add card editing: an Edit button on each card switches to inline title and details inputs with Save and Cancel; drag listeners are disabled while editing
-- [ ] Add `handleEditCard` in `KanbanBoard` and pass it through `KanbanColumn`
-- [ ] Remove the no-op `useMemo` around `board.cards`
-- [ ] Point Playwright at http://127.0.0.1:8000 (the running container) instead of the dev server
-- [ ] Update `frontend/AGENTS.md`
+- [x] Set `output: "export"` in `next.config.ts`; confirm `npm run build` produces `out/`
+- [x] Add a Node build stage to the Dockerfile; copy `frontend/out` into the Python image as the static directory; remove the placeholder page
+- [x] Add card editing: an Edit button on each card switches to inline title and details inputs with Save and Cancel; dnd-kit attributes and listeners are not applied while editing
+- [x] Add `handleEditCard` in `KanbanBoard` and pass it through `KanbanColumn`
+- [x] Remove the no-op `useMemo` around `board.cards`
+- [x] Point Playwright at http://127.0.0.1:8000 (the running container) instead of the dev server
+- [x] Backend reads the static directory from `STATIC_DIR` so tests can use a temporary folder; placeholder page removed and `backend/static/` gitignored
+- [x] Fix test type declarations (`vitest/globals`) so `tsc` and `next build` type-check cleanly
+- [x] Update `frontend/AGENTS.md`
 
 Tests:
 - Vitest: edit a card's title and details and see the new values; cancel leaves the card unchanged; existing tests still pass
