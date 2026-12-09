@@ -92,12 +92,12 @@ Success criteria: the Kanban demo, including editing, works at http://localhost:
 
 ## Part 4: Fake user sign in
 
-- [ ] Add `SessionMiddleware` with a secret from the `SESSION_SECRET` env var, falling back to a random value generated at startup
-- [ ] `POST /api/login` checks `user` / `password`, stores the username in the session; 401 on bad credentials
-- [ ] `POST /api/logout` clears the session
-- [ ] `GET /api/me` returns `{"username": ...}` or 401
-- [ ] Frontend: on load call `/api/me`; show a `LoginForm` if 401, otherwise the board
-- [ ] Log out button in the board header
+- [x] Add `SessionMiddleware` with a secret from the `SESSION_SECRET` env var, falling back to a random value generated at startup
+- [x] `POST /api/login` checks `user` / `password`, stores the username in the session; 401 on bad credentials
+- [x] `POST /api/logout` clears the session
+- [x] `GET /api/me` returns `{"username": ...}` or 401
+- [x] Frontend: on load call `/api/me`; show a `LoginForm` if 401, otherwise the board
+- [x] Log out button in the board header
 
 Tests:
 - pytest: login success and failure, `/api/me` before and after login, logout clears the session
