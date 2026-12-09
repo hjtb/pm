@@ -15,7 +15,7 @@ def test_complete_sends_model_and_messages(monkeypatch):
 
     messages = [{"role": "user", "content": "What is 2+2?"}]
     assert ai.complete(messages) == "4"
-    fake.chat.completions.create.assert_called_once_with(model="openai/gpt-oss-120b", messages=messages)
+    fake.chat.completions.create.assert_called_once_with(model=ai.MODEL, messages=messages)
 
 
 def test_client_uses_openrouter(monkeypatch):

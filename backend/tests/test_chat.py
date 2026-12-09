@@ -102,7 +102,7 @@ def test_requests_structured_output(client, fake_ai):
     client.post("/api/chat", json={"message": "Hi"})
 
     kwargs = sent_kwargs(fake_ai)
-    assert kwargs["model"] == "openai/gpt-oss-120b"
+    assert kwargs["model"] == ai.MODEL
     assert kwargs["response_format"]["json_schema"]["strict"] is True
     assert kwargs["response_format"]["json_schema"]["schema"] == ai.AIResponse.model_json_schema()
     assert kwargs["extra_body"] == {"provider": {"require_parameters": True}}

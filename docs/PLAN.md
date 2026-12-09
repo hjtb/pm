@@ -15,6 +15,7 @@ Each part has a checklist, tests and success criteria. The agent checks off item
 | Docker | One multi-stage Dockerfile at the project root: Node builds the static Next.js export, then a Python image with uv runs FastAPI. Plain `docker build` / `docker run`, port 8000 |
 | Sign-in | Server-side session cookie (Starlette `SessionMiddleware`) |
 | AI tests | Mocked in unit tests, plus one opt-in live "2+2" test |
+| AI model | Free `meta/muse-ember-1.1:free` by default (changed from `openai/gpt-oss-120b` in Part 10, see the note there); override with `OPENROUTER_MODEL` |
 
 ## Target layout
 
@@ -196,6 +197,4 @@ Tests:
 - Playwright with the `/api/chat` route mocked: chat flow and board refresh
 - Manual check against the real AI: ask it to create, move, edit and delete cards and rename a column
 
-Open issue: in the manual check, create, move, edit and rename worked, but on delete the model replied that it had deleted the card while returning `board: null`, so nothing changed (reproduced through the backend). A stricter prompt was being measured when the OpenRouter account ran out of credit (free tier, 0 credits).
-
-Success criteria: chatting works end to end and AI board changes appear without a reload; all tests pass.
+Resolved issue: with `openai/gpt-oss-120b`, the model once replied that it had deleted a card while returning `board: null`, so nothing changed. The OpenRouter account then ran out of credit. By decision of the user the app now defaults to a free model, set by `OPENROUTER_MODEL`. Free models with structured output support were evaluated on a six-step scenario (add, move, edit, rename column, delete, refuse to add a column), checking the saved board after each step: `meta/muse-ember-1.1:free` and `nvidia/nemotron-3.5-super-vl:free` both passed 12/12 over two runs. Meta was chosen as the default for faster, cleaner replies.

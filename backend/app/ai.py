@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.models import Board
 
-MODEL = "openai/gpt-oss-120b"
+MODEL = os.environ.get("OPENROUTER_MODEL", "meta/muse-ember-1.1:free")
 
 SYSTEM_PROMPT = """You are the assistant in a Kanban board app. You help the user manage their board.
 
