@@ -89,7 +89,7 @@ export const KanbanCard = ({ card, onDelete, onEdit }: KanbanCardProps) => {
               {card.title}
             </h4>
             <p className="mt-2 text-sm leading-6 text-[var(--gray-text)]">
-              {card.details}
+              {card.details || <span className="italic">No details yet.</span>}
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">

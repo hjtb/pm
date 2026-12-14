@@ -7,9 +7,10 @@ import { getMe, logout } from "@/lib/api";
 
 export default function Home() {
   const [username, setUsername] = useState<string | null | undefined>(undefined);
+  const [unreachable, setUnreachable] = useState(false);
 
   useEffect(() => {
-    getMe().then(setUsername);
+    getMe().then(setUsername, () => setUnreachable(true));
   }, []);
 
   const handleLogout = async () => {
@@ -17,6 +18,13 @@ export default function Home() {
     setUsername(null);
   };
 
+  if (unreachable) {
+    return (
+      <p role="alert" className="p-12 text-sm font-semibold text-[var(--secondary-purple)]">
+        Could not reach the server. Reload the page to try again.
+      </p>
+    );
+  }
   if (username === undefined) {
     return null;
   }

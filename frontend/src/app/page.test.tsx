@@ -85,4 +85,14 @@ describe("Home", () => {
     await userEvent.click(await screen.findByRole("button", { name: /log out/i }));
     expect(await screen.findByRole("button", { name: /sign in/i })).toBeInTheDocument();
   });
+
+  it("shows an error when the server cannot be reached", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    }));
+    render(<Home />);
+    expect(
+      await screen.findByText(/could not reach the server/i, { selector: "[role=alert]" })
+    ).toBeInTheDocument();
+  });
 });

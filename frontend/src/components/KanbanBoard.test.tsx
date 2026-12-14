@@ -166,4 +166,30 @@ describe("KanbanBoard", () => {
     expect(savedBoards()[0].cards["card-2"]).toBeDefined();
     expect(savedBoards()[1].cards["card-2"]).toBeUndefined();
   });
+
+  it("shows an error when the board cannot be loaded", async () => {
+    fetchMock.mockImplementationOnce(async () => new Response(null, { status: 500 }));
+    render(<KanbanBoard onLogout={() => {}} />);
+    expect(
+      await screen.findByText(/could not be loaded/i, { selector: "[role=alert]" })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/loading board/i)).not.toBeInTheDocument();
+  });
+
+  it("saves empty details as empty and shows a placeholder", async () => {
+    await renderBoard();
+    const column = getFirstColumn();
+    await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
+    await userEvent.type(within(column).getByPlaceholderText(/card title/i), "No notes");
+    await userEvent.click(within(column).getByRole("button", { name: /add card/i }));
+
+    const added = lastSaved();
+    const newId = added.columns[0].cardIds.at(-1)!;
+    expect(added.cards[newId].details).toBe("");
+    const card = screen.getByTestId(`card-${newId}`);
+    expect(within(card).getByText("No details yet.")).toBeInTheDocument();
+
+    await userEvent.click(within(card).getByRole("button", { name: "Edit No notes" }));
+    expect(within(card).getByLabelText("Card details")).toHaveValue("");
+  });
 });

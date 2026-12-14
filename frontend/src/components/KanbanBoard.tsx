@@ -26,6 +26,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
   const [board, setBoard] = useState<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isAiPending, setIsAiPending] = useState(false);
   // Saves run one at a time, in order, so an older board can never overwrite a newer one.
   const saveQueue = useRef(Promise.resolve());
@@ -37,8 +38,17 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
   );
 
   useEffect(() => {
-    getBoard().then(setBoard);
+    getBoard().then(setBoard, () => setLoadFailed(true));
   }, []);
+
+  if (loadFailed) {
+    return (
+      <p role="alert" className="p-12 text-sm font-semibold text-[var(--secondary-purple)]">
+        Your board could not be loaded. Reload the page to try again, signing in
+        again if asked.
+      </p>
+    );
+  }
 
   if (!board) {
     return (
@@ -90,7 +100,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
     update({
       cards: {
         ...board.cards,
-        [id]: { id, title, details: details || "No details yet." },
+        [id]: { id, title, details },
       },
       columns: board.columns.map((column) =>
         column.id === columnId
@@ -105,7 +115,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
       ...board,
       cards: {
         ...board.cards,
-        [cardId]: { id: cardId, title, details: details || "No details yet." },
+        [cardId]: { id: cardId, title, details },
       },
     });
   };

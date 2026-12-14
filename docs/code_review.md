@@ -22,8 +22,8 @@ Severity: **High** means data can be lost or a feature breaks in normal use. **M
 | 2 | High | Frontend/Backend | Stop AI replies from overwriting edits made while a chat request is pending (fixed) |
 | 3 | Medium | Frontend | Make sure board saves cannot land out of order (fixed) |
 | 4 | Medium | Backend | Return a friendly reply, not a 500, when the AI call fails or its output is malformed (fixed) |
-| 5 | Medium | Frontend | Handle a failed board load instead of showing "Loading board..." forever |
-| 6 | Medium | Frontend | Stop saving the "No details yet." placeholder as card data |
+| 5 | Medium | Frontend | Handle a failed board load instead of showing "Loading board..." forever (fixed) |
+| 6 | Medium | Frontend | Stop saving the "No details yet." placeholder as card data (fixed) |
 | 7 | Medium | Frontend | Add keyboard support for drag and drop |
 | 8 | Low | Backend | Remove `ai.complete` or keep it on purpose as the connectivity check |
 | 9 | Low | Backend | Cap the chat message and history size |
@@ -100,6 +100,8 @@ Status: fixed for API errors and malformed output. `ai.chat` catches `OpenAIErro
 
 Action: on error, show a message. On a 401, show the login form (for example, `onLogout` already sets the user to null).
 
+Status: fixed. A failed board load shows an error asking the user to reload; after a reload, an expired session shows the login form through `/api/me`. If `/api/me` itself cannot be reached, `page.tsx` shows a "could not reach the server" error instead of a blank page.
+
 ### 6. "No details yet." is saved as card data (Medium)
 
 `frontend/src/components/KanbanBoard.tsx:83` and `:98`
@@ -113,6 +115,8 @@ Empty details are replaced with the text "No details yet." before saving. That t
 Cards made by the AI keep empty details, so the board ends up inconsistent.
 
 Action: save `details` as entered, and show the placeholder only when rendering (`KanbanCard.tsx:92`, `KanbanCardPreview.tsx:15`) if `details` is empty.
+
+Status: fixed. Details are saved as entered, and the cards show an italic "No details yet." when details are empty. Cards saved earlier with the placeholder text keep it until edited.
 
 ### 7. Drag and drop is mouse-only (Medium)
 
@@ -159,7 +163,6 @@ Action: add `Field(max_length=...)` to `message` and cap the history (for exampl
 The current suite is good. Add tests alongside the fixes:
 
 - Backend: size limits (#9).
-- Frontend unit: a failed load shows an error (#5); empty details stay empty (#6).
 
 ## Not issues
 
