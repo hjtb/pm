@@ -18,7 +18,9 @@ Backend (run in `backend/`):
 - `uv run pytest` - all tests (tests marked `live` are skipped by default)
 - `uv run pytest tests/test_board.py::<test_name>` - a single test
 - `uv run --env-file ../.env pytest -m live` - live OpenRouter tests
-- `uv run uvicorn app.main:app --reload` - local server on port 8000 (copy `frontend/out` to `backend/static` first)
+- `uv run uvicorn app.main:app --reload` - local server on port 8000 (copy `frontend/out` to `backend/static` first; the DB goes to `backend/data/app.db`)
+
+Backend tests need no frontend build: `tests/conftest.py` points `STATIC_DIR` at a stub page and gives each test its own `DB_PATH`.
 
 Frontend (run in `frontend/`):
 - `npm run build` - static export into `out/`
@@ -39,4 +41,4 @@ The frontend always saves the whole board (`PUT /api/board`) after every change;
 
 AI chat (`POST /api/chat`): chat history lives only in browser state and is sent with each request. The backend sends the current board, history and message to OpenRouter (OpenAI SDK, model from `OPENROUTER_MODEL`) requesting strict structured output `{reply, board | null}`. Because strict JSON schemas cannot express the `cards` dict, the AI sees and returns a nested board (cards inside columns); `to_ai_board` / `from_ai_board` in `backend/app/ai.py` convert. An AI board that fails validation is not saved. When a board is returned, the frontend replaces its state without re-saving (the backend already saved it).
 
-Auth is a hardcoded `user` / `password` stored in a Starlette signed session cookie; protected routes use the `current_user` dependency in `backend/app/auth.py`.
+Auth is a hardcoded `user` / `password` stored in a Starlette signed session cookie (secret from `SESSION_SECRET`, otherwise random at startup, so a restart signs everyone out); protected routes use the `current_user` dependency in `backend/app/auth.py`.
