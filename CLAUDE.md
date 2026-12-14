@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+@AGENTS.md
+
+Each area has its own detailed notes; read the relevant one before changing code there, and keep it up to date:
+- `backend/AGENTS.md` - modules, routes, commands
+- `frontend/AGENTS.md` - components, data model, drag and drop, test gotchas
+- `scripts/AGENTS.md` - Docker start and stop
+- `docs/PLAN.md` - the part-by-part plan with checklists; tick items off as they are done and stop for user approval where it says so
+- `docs/DATABASE.md`, `docs/board.schema.json` - storage design and board JSON shape
+
+## Commands
+
+Backend (run in `backend/`):
+- `uv sync` - install
+- `uv run pytest` - all tests (tests marked `live` are skipped by default)
+- `uv run pytest tests/test_board.py::<test_name>` - a single test
+- `uv run --env-file ../.env pytest -m live` - live OpenRouter tests
+- `uv run uvicorn app.main:app --reload` - local server on port 8000 (copy `frontend/out` to `backend/static` first)
+
+Frontend (run in `frontend/`):
+- `npm run build` - static export into `out/`
+- `npm run lint`
+- `npm run test:unit` - Vitest; single file: `npx vitest run src/lib/kanban.test.ts`, single test: add `-t "name"`
+- `npm run test:e2e` - Playwright against the running container at http://127.0.0.1:8000 (start it with `scripts/start` first; overwrites the `user` board)
+
+Whole app:
+- `scripts/start.sh` / `scripts/stop.sh` (Mac, Linux), `scripts/start.ps1` / `scripts/stop.ps1` (Windows) - build the `pm` image and run it on port 8000 with `.env` and the `pm-data` volume
+
+## Architecture
+
+One Docker image: a Node stage builds the Next.js static export, then a Python 3.13 image runs FastAPI with uv. FastAPI serves `/api/*` routes and mounts the static site at `/` (from `STATIC_DIR`). There is no Next.js server at runtime, so the frontend is client-only and talks to the backend with same-origin `fetch` (`frontend/src/lib/api.ts`).
+
+The board is a single JSON blob per user in SQLite (`DB_PATH`, `/app/data/app.db` in the container). Its shape is `{columns: [...], cards: {id: card}}` with columns holding ordered `cardIds`; it is defined three times and must stay in sync: TypeScript types in `frontend/src/lib/kanban.ts`, Pydantic models in `backend/app/models.py` (which enforce the five fixed column ids in order and that every card is in exactly one column), and `docs/board.schema.json`.
+
+The frontend always saves the whole board (`PUT /api/board`) after every change; there are no per-card endpoints.
+
+AI chat (`POST /api/chat`): chat history lives only in browser state and is sent with each request. The backend sends the current board, history and message to OpenRouter (OpenAI SDK, model from `OPENROUTER_MODEL`) requesting strict structured output `{reply, board | null}`. Because strict JSON schemas cannot express the `cards` dict, the AI sees and returns a nested board (cards inside columns); `to_ai_board` / `from_ai_board` in `backend/app/ai.py` convert. An AI board that fails validation is not saved. When a board is returned, the frontend replaces its state without re-saving (the backend already saved it).
+
+Auth is a hardcoded `user` / `password` stored in a Starlette signed session cookie; protected routes use the `current_user` dependency in `backend/app/auth.py`.
