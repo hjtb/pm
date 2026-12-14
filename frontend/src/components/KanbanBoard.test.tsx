@@ -146,4 +146,24 @@ describe("KanbanBoard", () => {
       expect(screen.queryByText(/could not be saved/i)).not.toBeInTheDocument()
     );
   });
+
+  it("sends saves one at a time, in order", async () => {
+    await renderBoard();
+    let finishFirstSave!: () => void;
+    fetchMock.mockImplementationOnce(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((resolve) => {
+          finishFirstSave = () => resolve(Response.json(JSON.parse(init!.body as string)));
+        })
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete Align roadmap themes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete Gather customer signals" }));
+    expect(savedBoards()).toHaveLength(1);
+
+    finishFirstSave();
+    await waitFor(() => expect(savedBoards()).toHaveLength(2));
+    expect(savedBoards()[0].cards["card-2"]).toBeDefined();
+    expect(savedBoards()[1].cards["card-2"]).toBeUndefined();
+  });
 });

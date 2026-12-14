@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import {
   DndContext,
@@ -27,6 +27,8 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [isAiPending, setIsAiPending] = useState(false);
+  // Saves run one at a time, in order, so an older board can never overwrite a newer one.
+  const saveQueue = useRef(Promise.resolve());
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -48,10 +50,12 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
 
   const update = (next: BoardData) => {
     setBoard(next);
-    saveBoard(next).then(
-      () => setSaveFailed(false),
-      () => setSaveFailed(true)
-    );
+    saveQueue.current = saveQueue.current
+      .then(() => saveBoard(next))
+      .then(
+        () => setSaveFailed(false),
+        () => setSaveFailed(true)
+      );
   };
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -218,7 +222,11 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
           </DragOverlay>
         </DndContext>
       </main>
-      <ChatSidebar onBoardUpdate={setBoard} onPendingChange={setIsAiPending} />
+      <ChatSidebar
+        onBoardUpdate={setBoard}
+        onPendingChange={setIsAiPending}
+        waitForSaves={() => saveQueue.current}
+      />
     </div>
   );
 };

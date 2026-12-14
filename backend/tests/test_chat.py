@@ -2,6 +2,8 @@ import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import httpx2
+import openai
 import pytest
 from fastapi.testclient import TestClient
 
@@ -80,6 +82,33 @@ def test_invalid_board_from_ai_not_saved(client, fake_ai, corrupt):
     assert response.status_code == 200
     assert response.json()["board"] is None
     assert "could not apply" in response.json()["reply"]
+    assert db.get_board("user") == DEFAULT_BOARD
+
+
+def raw_content(content):
+    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
+
+
+def connection_error(**kwargs):
+    raise openai.APIConnectionError(request=httpx2.Request("POST", "https://openrouter.ai/api/v1"))
+
+
+@pytest.mark.parametrize(
+    "create",
+    [
+        lambda **kwargs: raw_content("not json"),
+        lambda **kwargs: raw_content(json.dumps({"reply": "Missing board key"})),
+        lambda **kwargs: raw_content(None),
+        connection_error,
+    ],
+    ids=["not json", "missing board key", "no content", "connection error"],
+)
+def test_ai_failure_returns_reply_not_error(client, fake_ai, create):
+    fake_ai.chat.completions.create.side_effect = create
+
+    response = client.post("/api/chat", json={"message": "Hello"})
+    assert response.status_code == 200
+    assert response.json() == {"reply": ai.FAILED_REPLY, "board": None}
     assert db.get_board("user") == DEFAULT_BOARD
 
 

@@ -7,9 +7,11 @@ type ChatSidebarProps = {
   onBoardUpdate: (board: BoardData) => void;
   // The board is locked while pending, so the AI's board cannot overwrite edits made meanwhile.
   onPendingChange: (isPending: boolean) => void;
+  // Resolves once pending board saves finish, so the AI reads the latest board.
+  waitForSaves: () => Promise<void>;
 };
 
-export const ChatSidebar = ({ onBoardUpdate, onPendingChange }: ChatSidebarProps) => {
+export const ChatSidebar = ({ onBoardUpdate, onPendingChange, waitForSaves }: ChatSidebarProps) => {
   const [isOpen, setIsOpen] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -35,6 +37,7 @@ export const ChatSidebar = ({ onBoardUpdate, onPendingChange }: ChatSidebarProps
     setIsPending(true);
     onPendingChange(true);
     try {
+      await waitForSaves();
       const result = await sendChat(text, history);
       setMessages((prev) => [...prev, { role: "assistant", content: result.reply }]);
       if (result.board) {

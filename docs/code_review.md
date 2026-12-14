@@ -20,8 +20,8 @@ Severity: **High** means data can be lost or a feature breaks in normal use. **M
 |---|----------|------|--------|
 | 1 | High | Frontend | Handle board save failures, and show the user when a save fails (fixed) |
 | 2 | High | Frontend/Backend | Stop AI replies from overwriting edits made while a chat request is pending (fixed) |
-| 3 | Medium | Frontend | Make sure board saves cannot land out of order |
-| 4 | Medium | Backend | Return a friendly reply, not a 500, when the AI call fails or its output is malformed |
+| 3 | Medium | Frontend | Make sure board saves cannot land out of order (fixed) |
+| 4 | Medium | Backend | Return a friendly reply, not a 500, when the AI call fails or its output is malformed (fixed) |
 | 5 | Medium | Frontend | Handle a failed board load instead of showing "Loading board..." forever |
 | 6 | Medium | Frontend | Stop saving the "No details yet." placeholder as card data |
 | 7 | Medium | Frontend | Add keyboard support for drag and drop |
@@ -64,7 +64,7 @@ Action, simplest first:
 - Block board edits while a chat request is pending (for example, pass `isPending` up and show an overlay or disable the board). This is the smallest change and fits the MVP.
 - Or, if editing during a chat must keep working: send a board version with the chat request and have the backend refuse to save when the stored board has changed since then.
 
-Status: fixed with the first option. `ChatSidebar` reports its pending state with `onPendingChange`, and `KanbanBoard` makes the columns `inert` (no mouse, keyboard or drag input) and dims them until the reply arrives. One small gap remains: a save sent just before a chat message can still reach the backend after the chat has read the board. #3 (saves one at a time) would close it.
+Status: fixed with the first option. `ChatSidebar` reports its pending state with `onPendingChange`, and `KanbanBoard` makes the columns `inert` (no mouse, keyboard or drag input) and dims them until the reply arrives. The remaining gap (a save sent just before a chat message reaching the backend after the chat read the board) is closed by the fix for #3.
 
 ### 3. Saves can land out of order (Medium)
 
@@ -73,6 +73,8 @@ Status: fixed with the first option. `ChatSidebar` reports its pending state wit
 Each change starts its own `PUT /api/board` straight away. FastAPI runs sync endpoints in a thread pool, so two quick saves (for example a drag followed at once by a delete) can be handled in either order. Last write wins, so the database can end up with the older board. This is less likely than #1 or #2, but it is a real race.
 
 Action: send saves one at a time in the frontend: chain each save on the previous one, or only send the newest board once the current save finishes.
+
+Status: fixed. `KanbanBoard` chains each save on a promise queue held in a ref, so saves run one at a time, in order. `ChatSidebar` waits for that queue before sending a message, so the AI always reads the latest saved board.
 
 ### 4. A malformed AI response returns 500 (Medium)
 
@@ -87,6 +89,8 @@ Action: send saves one at a time in the frontend: chain each save on the previou
 OpenRouter errors (rate limits on the free model, timeouts) and a missing `OPENROUTER_API_KEY` (`ai.py:26`, `KeyError`) also return 500. The frontend shows a generic "Something went wrong", so users get no hint. The free model's rate limit will make this common.
 
 Action: catch `ValidationError` from parsing and `openai.APIError` from the call in `ai.chat`, and return a short reply such as "The AI did not respond, please try again" with `board: None`. Add a test for each case.
+
+Status: fixed for API errors and malformed output. `ai.chat` catches `OpenAIError` and `ValidationError`, logs the exception and returns `FAILED_REPLY` with no board. A missing `OPENROUTER_API_KEY` still returns 500: that is a configuration error, and catching `KeyError` would hide real bugs.
 
 ### 5. A failed board load hangs on the loading text (Medium)
 
@@ -154,7 +158,7 @@ Action: add `Field(max_length=...)` to `message` and cap the history (for exampl
 
 The current suite is good. Add tests alongside the fixes:
 
-- Backend: malformed AI output, OpenRouter error and missing API key each return a reply and not a 500 (#4); size limits (#9).
+- Backend: size limits (#9).
 - Frontend unit: a failed load shows an error (#5); empty details stay empty (#6).
 
 ## Not issues

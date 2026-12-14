@@ -133,4 +133,21 @@ describe("ChatSidebar", () => {
     expect(columns).not.toHaveAttribute("inert");
     expect(columns).toHaveAttribute("aria-busy", "false");
   });
+
+  it("waits for a pending board save before sending a message", async () => {
+    chatResults.push({ reply: "Saw your change", board: null });
+    await renderBoard();
+    let finishSave!: () => void;
+    fetchMock.mockImplementationOnce(
+      () => new Promise<Response>((resolve) => (finishSave = () => resolve(Response.json({}))))
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete Align roadmap themes" }));
+    await sendMessage("What changed?");
+    expect(chatBodies()).toHaveLength(0);
+
+    finishSave();
+    expect(await screen.findByText("Saw your change")).toBeInTheDocument();
+    expect(chatBodies()).toHaveLength(1);
+  });
 });

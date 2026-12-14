@@ -1,11 +1,15 @@
-import json
+import logging
 import os
 from typing import Literal
 
-from openai import OpenAI
+from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.models import Board
+
+logger = logging.getLogger(__name__)
+
+FAILED_REPLY = "Sorry, I could not get an answer from the AI. Please try again."
 
 MODEL = os.environ.get("OPENROUTER_MODEL", "meta/muse-ember-1.1:free")
 
@@ -100,16 +104,20 @@ def build_messages(board: Board, history: list[ChatMessage], message: str) -> li
 
 def chat(board: Board, history: list[ChatMessage], message: str) -> tuple[str, Board | None]:
     """Ask the AI; return its reply and the updated board, or None if unchanged or invalid."""
-    response = client().chat.completions.create(
-        model=MODEL,
-        messages=build_messages(board, history, message),
-        response_format={
-            "type": "json_schema",
-            "json_schema": {"name": "response", "strict": True, "schema": AIResponse.model_json_schema()},
-        },
-        extra_body={"provider": {"require_parameters": True}},
-    )
-    result = AIResponse.model_validate_json(response.choices[0].message.content)
+    try:
+        response = client().chat.completions.create(
+            model=MODEL,
+            messages=build_messages(board, history, message),
+            response_format={
+                "type": "json_schema",
+                "json_schema": {"name": "response", "strict": True, "schema": AIResponse.model_json_schema()},
+            },
+            extra_body={"provider": {"require_parameters": True}},
+        )
+        result = AIResponse.model_validate_json(response.choices[0].message.content)
+    except (OpenAIError, ValidationError):
+        logger.exception("AI request failed")
+        return FAILED_REPLY, None
     if result.board is None:
         return result.reply, None
     try:
