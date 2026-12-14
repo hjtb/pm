@@ -10,6 +10,7 @@ Each area has its own detailed notes; read the relevant one before changing code
 - `scripts/AGENTS.md` - Docker start and stop
 - `docs/PLAN.md` - the part-by-part plan with checklists; tick items off as they are done and stop for user approval where it says so
 - `docs/DATABASE.md`, `docs/board.schema.json` - storage design and board JSON shape
+- `docs/code_review.md` - review findings; the actions not marked "(fixed)" are still open
 
 ## Commands
 
@@ -26,7 +27,8 @@ Frontend (run in `frontend/`):
 - `npm run build` - static export into `out/`
 - `npm run lint`
 - `npm run test:unit` - Vitest; single file: `npx vitest run src/lib/kanban.test.ts`, single test: add `-t "name"`
-- `npm run test:e2e` - Playwright against the running container at http://127.0.0.1:8000 (start it with `scripts/start` first; overwrites the `user` board)
+- `npm run test:e2e` - Playwright against the running container at http://127.0.0.1:8000 (start it with `scripts/start` first; overwrites the `user` board). The image bakes in the frontend build, so rerun `scripts/start` after frontend changes
+- `npm run dev` has no backend behind it (no proxy for `/api`), so sign-in and the board do not work there; use the container or the local uvicorn server instead
 
 Whole app:
 - `scripts/start.sh` / `scripts/stop.sh` (Mac, Linux), `scripts/start.ps1` / `scripts/stop.ps1` (Windows) - build the `pm` image and run it on port 8000 with `.env` and the `pm-data` volume
