@@ -20,7 +20,7 @@ export default function Home() {
 
   if (unreachable) {
     return (
-      <p role="alert" className="p-12 text-sm font-semibold text-[var(--secondary-purple)]">
+      <p role="alert" className="p-12 text-sm font-semibold text-[var(--magenta)]">
         Could not reach the server. Reload the page to try again.
       </p>
     );

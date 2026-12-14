@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import clsx from "clsx";
+import { Bot, PanelRightClose, SendHorizontal } from "lucide-react";
+import { iconButtonClass, inputClass } from "@/components/KanbanCard";
 import type { BoardData } from "@/lib/kanban";
 import { sendChat, type ChatMessage } from "@/lib/api";
 
@@ -61,8 +63,9 @@ export const ChatSidebar = ({ onBoardUpdate, onPendingChange, waitForSaves }: Ch
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-10 rounded-full bg-[var(--secondary-purple)] px-5 py-3 text-sm font-semibold uppercase tracking-wide text-white shadow-[var(--shadow)] transition hover:brightness-110"
+        className="fixed bottom-6 right-6 z-10 flex items-center gap-2 rounded-md border border-[var(--magenta)] bg-[var(--panel-strong)] px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-[var(--magenta)] shadow-[var(--glow-magenta)] transition hover:bg-[var(--magenta)] hover:text-white"
       >
+        <Bot size={16} />
         Ask AI
       </button>
     );
@@ -71,31 +74,34 @@ export const ChatSidebar = ({ onBoardUpdate, onPendingChange, waitForSaves }: Ch
   return (
     <aside
       aria-label="AI chat"
-      className="sticky top-0 flex h-screen w-[360px] shrink-0 flex-col border-l border-[var(--stroke)] bg-white/90 backdrop-blur"
+      className="flex h-screen w-[340px] shrink-0 flex-col border-l border-[var(--stroke)] bg-[var(--panel-strong)] shadow-[-1px_0_0_rgba(196,92,255,0.35)]"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--stroke)] px-6 py-5">
-        <div>
-          <div className="h-1.5 w-8 rounded-full bg-[var(--accent-yellow)]" />
-          <h2 className="mt-3 font-display text-xl font-semibold text-[var(--navy-dark)]">
-            AI Assistant
-          </h2>
-          <p className="mt-1 text-xs text-[var(--gray-text)]">
-            Ask me to add, edit, move or delete cards, or rename columns.
-          </p>
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--stroke)] px-4 py-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--magenta)] text-[var(--magenta)] shadow-[var(--glow-magenta)]">
+            <Bot size={18} />
+          </div>
+          <div>
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-[var(--text)]">
+              AI Assistant
+            </h2>
+            <p className="text-xs text-[var(--muted)]">Add, edit, move or delete cards.</p>
+          </div>
         </div>
         <button
           type="button"
           onClick={() => setIsOpen(false)}
           aria-label="Close chat"
-          className="rounded-full border border-[var(--stroke)] px-3 py-1 text-xs font-semibold text-[var(--gray-text)] transition hover:text-[var(--navy-dark)]"
+          title="Close chat"
+          className={clsx(iconButtonClass, "hover:text-[var(--text)]")}
         >
-          Close
+          <PanelRightClose size={18} />
         </button>
       </div>
 
-      <div ref={listRef} className="flex flex-1 flex-col gap-3 overflow-y-auto px-6 py-5">
+      <div ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-4">
         {messages.length === 0 && (
-          <p className="mt-6 text-center text-sm leading-6 text-[var(--gray-text)]">
+          <p className="mt-6 text-center text-sm leading-6 text-[var(--muted)]">
             Try &ldquo;Add a card to Backlog to plan the launch&rdquo; or
             &ldquo;Move everything in Review to Done&rdquo;.
           </p>
@@ -105,28 +111,28 @@ export const ChatSidebar = ({ onBoardUpdate, onPendingChange, waitForSaves }: Ch
             key={index}
             data-testid={`chat-${message.role}`}
             className={clsx(
-              "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6",
+              "max-w-[85%] whitespace-pre-wrap rounded-md px-3 py-2 text-sm leading-5",
               message.role === "user"
-                ? "self-end bg-[var(--navy-dark)] text-white"
-                : "self-start border border-[var(--stroke)] bg-[var(--surface)] text-[var(--navy-dark)]"
+                ? "self-end border border-[var(--cyan)] bg-[rgba(47,230,255,0.12)] text-[var(--text)]"
+                : "self-start border border-[rgba(196,92,255,0.5)] bg-[rgba(196,92,255,0.1)] text-[var(--text)]"
             )}
           >
             {message.content}
           </div>
         ))}
         {isPending && (
-          <div className="self-start rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--gray-text)]">
+          <div className="self-start rounded-md border border-[var(--stroke)] px-3 py-2 text-sm text-[var(--muted)] animate-pulse">
             Thinking...
           </div>
         )}
         {error && (
-          <p role="alert" className="text-sm font-semibold text-[var(--secondary-purple)]">
+          <p role="alert" className="text-sm font-semibold text-[#ff4f6d]">
             {error}
           </p>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="border-t border-[var(--stroke)] px-6 py-4">
+      <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t border-[var(--stroke)] p-3">
         <textarea
           value={input}
           onChange={(event) => setInput(event.target.value)}
@@ -138,15 +144,17 @@ export const ChatSidebar = ({ onBoardUpdate, onPendingChange, waitForSaves }: Ch
           }}
           aria-label="Message"
           placeholder="Ask the AI about your board..."
-          rows={3}
-          className="w-full resize-none rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
+          rows={2}
+          className={clsx(inputClass, "resize-none")}
         />
         <button
           type="submit"
           disabled={isPending || !input.trim()}
-          className="mt-3 w-full rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110 disabled:opacity-50"
+          aria-label="Send"
+          title="Send"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--magenta)] text-white shadow-[var(--glow-magenta)] transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none"
         >
-          Send
+          <SendHorizontal size={16} />
         </button>
       </form>
     </aside>

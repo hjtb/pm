@@ -34,11 +34,14 @@ A working MVP of the frontend has been built and is already in frontend. This is
 
 ## Color Scheme
 
-- Accent Yellow: `#ecad0a` - accent lines, highlights
-- Blue Primary: `#209dd7` - links, key sections
-- Purple Secondary: `#753991` - submit buttons, important actions
-- Dark Navy: `#032147` - main headings
-- Gray Text: `#888888` - supporting text, labels
+Dark Tron / Daft Punk theme: a near-black background with an animated neon perspective grid, glowing borders and text.
+
+- Background: `#02060f`, panels in translucent dark navy
+- Cyan: `#2fe6ff` - primary neon, borders, focus, links
+- Magenta: `#c45cff` - submit buttons, important actions, AI chat
+- Gold: `#ecad0a` - highlights (music on)
+- Text: `#e6f7ff`; muted text: `#7f9bb5`
+- Each column has its own neon accent (cyan, blue, magenta, pink, gold)
 
 ## Coding standards
 

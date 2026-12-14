@@ -1,20 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --accent-yellow: #ecad0a;
-  --primary-blue: #209dd7;
-  --secondary-purple: #753991;
-  --navy-dark: #032147;
-  --gray-text: #888888;
-  --surface: #f7f8fb;
-  --surface-strong: #ffffff;
-  --stroke: rgba(3, 33, 71, 0.08);
-  --shadow: 0 18px 40px rgba(3, 33, 71, 0.12);
+  --gold: #ecad0a;
+  --cyan: #2fe6ff;
+  --magenta: #c45cff;
+  --bg: #02060f;
+  --panel: rgba(3, 26, 56, 0.78);
+  --panel-strong: rgba(4, 18, 40, 0.92);
+  --text: #e6f7ff;
+  --muted: #7f9bb5;
+  --stroke: rgba(47, 230, 255, 0.22);
+  --glow: 0 0 12px rgba(47, 230, 255, 0.45);
+  --glow-gold: 0 0 12px rgba(236, 173, 10, 0.55);
+  --glow-magenta: 0 0 14px rgba(196, 92, 255, 0.6);
 }
 
 @theme inline {
-  --color-background: var(--surface);
-  --color-foreground: var(--navy-dark);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
   --font-sans: var(--font-body);
 }
 
@@ -23,12 +26,108 @@
 }
 
 body {
-  background: var(--surface);
-  color: var(--navy-dark);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-body), "Segoe UI", sans-serif;
   margin: 0;
 }
 
 .font-display {
   font-family: var(--font-display), "Segoe UI", sans-serif;
+}
+
+::selection {
+  background: rgba(47, 230, 255, 0.35);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(47, 230, 255, 0.35) transparent;
+}
+
+/* Horizon glow plus a perspective grid floor that scrolls towards the viewer. */
+.tron-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 62%, rgba(47, 230, 255, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 0%, rgba(196, 92, 255, 0.12), transparent 70%),
+    var(--bg);
+}
+
+.tron-backdrop::before {
+  content: "";
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: 62%;
+  height: 120%;
+  background-image:
+    linear-gradient(rgba(47, 230, 255, 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 230, 255, 0.45) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(420px) rotateX(70deg);
+  transform-origin: top center;
+  mask-image: linear-gradient(to bottom, transparent, black 15%, black 50%, transparent 85%);
+  animation: grid-scroll 2s linear infinite;
+}
+
+.tron-backdrop::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  height: 2px;
+  background: var(--cyan);
+  box-shadow: 0 0 24px 4px rgba(47, 230, 255, 0.6);
+}
+
+@keyframes grid-scroll {
+  to {
+    background-position: 0 64px;
+  }
+}
+
+/* Equalizer bars on the music button. */
+.eq-bar {
+  width: 3px;
+  border-radius: 1px;
+  background: currentColor;
+  height: 30%;
+}
+
+.eq-on .eq-bar {
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+
+.eq-on .eq-bar:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.eq-on .eq-bar:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.eq-on .eq-bar:nth-child(4) {
+  animation-delay: -0.15s;
+}
+
+@keyframes eq {
+  from {
+    height: 20%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tron-backdrop::before,
+  .eq-on .eq-bar {
+    animation: none;
+  }
 }

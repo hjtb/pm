@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import { LogOut } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -15,8 +16,12 @@ import {
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { ChatSidebar } from "@/components/ChatSidebar";
+import { MusicToggle } from "@/components/MusicToggle";
 import { createId, moveCard, type BoardData } from "@/lib/kanban";
 import { getBoard, saveBoard } from "@/lib/api";
+
+// Neon colour per column, left to right.
+const COLUMN_ACCENTS = ["#2fe6ff", "#3d8bff", "#c45cff", "#ff4fa3", "#ecad0a"];
 
 type KanbanBoardProps = {
   onLogout: () => void;
@@ -43,7 +48,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
 
   if (loadFailed) {
     return (
-      <p role="alert" className="p-12 text-sm font-semibold text-[var(--secondary-purple)]">
+      <p role="alert" className="p-12 text-sm font-semibold text-[var(--magenta)]">
         Your board could not be loaded. Reload the page to try again, signing in
         again if asked.
       </p>
@@ -52,7 +57,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
 
   if (!board) {
     return (
-      <p className="p-12 text-sm font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
+      <p className="p-12 font-display text-sm uppercase tracking-[0.3em] text-[var(--cyan)]">
         Loading board...
       </p>
     );
@@ -135,61 +140,41 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
 
   const activeCard = activeCardId ? board.cards[activeCardId] : null;
 
-  return (
-    <div className="relative flex overflow-clip">
-      <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(32,157,215,0.25)_0%,_rgba(32,157,215,0.05)_55%,_transparent_70%)]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(117,57,145,0.18)_0%,_rgba(117,57,145,0.05)_55%,_transparent_75%)]" />
+  const cardCount = Object.keys(board.cards).length;
 
-      <main className="relative mx-auto flex min-h-screen min-w-0 max-w-[1500px] flex-1 flex-col gap-10 px-6 pb-16 pt-12">
-        <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/80 p-8 shadow-[var(--shadow)] backdrop-blur">
-          <div className="flex flex-wrap items-start justify-between gap-6">
+  return (
+    <div className="flex h-screen overflow-clip">
+      <main className="flex h-screen min-w-0 flex-1 flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--stroke)] bg-[var(--panel-strong)] px-6 py-3 shadow-[0_1px_0_rgba(47,230,255,0.35),0_6px_24px_rgba(47,230,255,0.08)]">
+          <div className="flex items-center gap-4">
+            <div className="h-8 w-1 rounded-full bg-[var(--cyan)] shadow-[var(--glow)]" />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
-                Single Board Kanban
-              </p>
-              <h1 className="mt-3 font-display text-4xl font-semibold text-[var(--navy-dark)]">
+              <h1 className="font-display text-xl font-bold uppercase tracking-[0.25em] text-[var(--text)] [text-shadow:0_0_10px_rgba(47,230,255,0.7)]">
                 Kanban Studio
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--gray-text)]">
-                Keep momentum visible. Rename columns, drag cards between stages,
-                and capture quick notes without getting buried in settings.
+              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--muted)]">
+                {cardCount} cards / {board.columns.length} columns
               </p>
             </div>
-            <div className="flex flex-col items-end gap-3">
-              <div className="rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] px-5 py-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gray-text)]">
-                  Focus
-                </p>
-                <p className="mt-2 text-lg font-semibold text-[var(--primary-blue)]">
-                  One board. Five columns. Zero clutter.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onLogout}
-                className="rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--gray-text)] transition hover:text-[var(--navy-dark)]"
-              >
-                Log out
-              </button>
-            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            {board.columns.map((column) => (
-              <div
-                key={column.id}
-                className="flex items-center gap-2 rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--navy-dark)]"
-              >
-                <span className="h-2 w-2 rounded-full bg-[var(--accent-yellow)]" />
-                {column.title}
-              </div>
-            ))}
+          <div className="flex items-center gap-3">
+            <MusicToggle />
+            <button
+              type="button"
+              onClick={onLogout}
+              aria-label="Log out"
+              title="Log out"
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--stroke)] text-[var(--muted)] transition hover:border-[var(--magenta)] hover:text-[var(--magenta)] hover:shadow-[var(--glow-magenta)]"
+            >
+              <LogOut size={16} />
+            </button>
           </div>
         </header>
 
         {saveFailed && (
           <p
             role="alert"
-            className="rounded-2xl border border-[var(--secondary-purple)] bg-white px-5 py-3 text-sm font-semibold text-[var(--secondary-purple)]"
+            className="mx-4 mt-4 rounded-md border border-[var(--magenta)] bg-[var(--panel-strong)] px-4 py-2 text-sm font-semibold text-[var(--magenta)]"
           >
             Your last change could not be saved. Reload the page to see your saved
             board, signing in again if asked.
@@ -207,14 +192,15 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
             aria-busy={isAiPending}
             data-testid="board-columns"
             className={clsx(
-              "grid grid-cols-[repeat(5,minmax(240px,1fr))] gap-6 overflow-x-auto pb-4 transition",
-              isAiPending && "opacity-60"
+              "grid min-h-0 flex-1 grid-cols-[repeat(5,minmax(220px,1fr))] gap-4 overflow-x-auto p-4 transition",
+              isAiPending && "opacity-50"
             )}
           >
-            {board.columns.map((column) => (
+            {board.columns.map((column, index) => (
               <KanbanColumn
                 key={column.id}
                 column={column}
+                accent={COLUMN_ACCENTS[index % COLUMN_ACCENTS.length]}
                 cards={column.cardIds.map((cardId) => board.cards[cardId])}
                 onRename={handleRenameColumn}
                 onAddCard={handleAddCard}

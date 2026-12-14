@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { login } from "@/lib/api";
+import { inputClass } from "@/components/KanbanCard";
 
 type LoginFormProps = {
   onLogin: (username: string) => void;
@@ -23,14 +24,15 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
     <main className="flex min-h-screen items-center justify-center px-6">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 rounded-[32px] border border-[var(--stroke)] bg-white p-8 shadow-[var(--shadow)]"
+        className="w-full max-w-sm space-y-4 rounded-lg border border-[var(--cyan)] bg-[var(--panel-strong)] p-8 shadow-[0_0_40px_-8px_rgba(47,230,255,0.6)]"
       >
-        <div>
-          <div className="h-2 w-10 rounded-full bg-[var(--accent-yellow)]" />
-          <h1 className="mt-4 font-display text-3xl font-semibold text-[var(--navy-dark)]">
+        <div className="text-center">
+          <h1 className="font-display text-2xl font-bold uppercase tracking-[0.25em] text-[var(--text)] [text-shadow:0_0_12px_rgba(47,230,255,0.8)]">
             Kanban Studio
           </h1>
-          <p className="mt-2 text-sm text-[var(--gray-text)]">Sign in to see your board.</p>
+          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.35em] text-[var(--muted)]">
+            Enter the grid
+          </p>
         </div>
         <input
           value={username}
@@ -38,7 +40,7 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
           placeholder="Username"
           aria-label="Username"
           autoComplete="username"
-          className="w-full rounded-xl border border-[var(--stroke)] px-3 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
+          className={inputClass}
           required
         />
         <input
@@ -48,17 +50,17 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
           placeholder="Password"
           aria-label="Password"
           autoComplete="current-password"
-          className="w-full rounded-xl border border-[var(--stroke)] px-3 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
+          className={inputClass}
           required
         />
         {error && (
-          <p role="alert" className="text-sm font-semibold text-[var(--secondary-purple)]">
+          <p role="alert" className="text-sm font-semibold text-[#ff4f6d]">
             {error}
           </p>
         )}
         <button
           type="submit"
-          className="w-full rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-sm font-semibold uppercase tracking-wide text-white transition hover:brightness-110"
+          className="w-full rounded-md bg-[var(--magenta)] py-2 font-display text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-[var(--glow-magenta)] transition hover:brightness-110"
         >
           Sign in
         </button>
