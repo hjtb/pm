@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import clsx from "clsx";
 import {
   DndContext,
   DragOverlay,
@@ -24,6 +25,8 @@ type KanbanBoardProps = {
 export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
   const [board, setBoard] = useState<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [isAiPending, setIsAiPending] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -45,7 +48,10 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
 
   const update = (next: BoardData) => {
     setBoard(next);
-    saveBoard(next);
+    saveBoard(next).then(
+      () => setSaveFailed(false),
+      () => setSaveFailed(true)
+    );
   };
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -166,13 +172,31 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
           </div>
         </header>
 
+        {saveFailed && (
+          <p
+            role="alert"
+            className="rounded-2xl border border-[var(--secondary-purple)] bg-white px-5 py-3 text-sm font-semibold text-[var(--secondary-purple)]"
+          >
+            Your last change could not be saved. Reload the page to see your saved
+            board, signing in again if asked.
+          </p>
+        )}
+
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
-          <section className="grid grid-cols-[repeat(5,minmax(240px,1fr))] gap-6 overflow-x-auto pb-4">
+          <section
+            inert={isAiPending}
+            aria-busy={isAiPending}
+            data-testid="board-columns"
+            className={clsx(
+              "grid grid-cols-[repeat(5,minmax(240px,1fr))] gap-6 overflow-x-auto pb-4 transition",
+              isAiPending && "opacity-60"
+            )}
+          >
             {board.columns.map((column) => (
               <KanbanColumn
                 key={column.id}
@@ -194,7 +218,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
           </DragOverlay>
         </DndContext>
       </main>
-      <ChatSidebar onBoardUpdate={setBoard} />
+      <ChatSidebar onBoardUpdate={setBoard} onPendingChange={setIsAiPending} />
     </div>
   );
 };

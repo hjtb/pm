@@ -115,4 +115,22 @@ describe("ChatSidebar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Ask AI" }));
     expect(screen.getByLabelText("Message")).toBeInTheDocument();
   });
+
+  it("locks the board while waiting for the AI", async () => {
+    let respond!: (response: Response) => void;
+    await renderBoard();
+    fetchMock.mockImplementationOnce(
+      () => new Promise<Response>((resolve) => (respond = resolve))
+    );
+    await sendMessage("Move a card");
+
+    const columns = screen.getByTestId("board-columns");
+    expect(columns).toHaveAttribute("inert");
+    expect(columns).toHaveAttribute("aria-busy", "true");
+
+    respond(Response.json({ reply: "All done", board: null }));
+    await screen.findByText("All done");
+    expect(columns).not.toHaveAttribute("inert");
+    expect(columns).toHaveAttribute("aria-busy", "false");
+  });
 });

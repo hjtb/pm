@@ -5,9 +5,11 @@ import { sendChat, type ChatMessage } from "@/lib/api";
 
 type ChatSidebarProps = {
   onBoardUpdate: (board: BoardData) => void;
+  // The board is locked while pending, so the AI's board cannot overwrite edits made meanwhile.
+  onPendingChange: (isPending: boolean) => void;
 };
 
-export const ChatSidebar = ({ onBoardUpdate }: ChatSidebarProps) => {
+export const ChatSidebar = ({ onBoardUpdate, onPendingChange }: ChatSidebarProps) => {
   const [isOpen, setIsOpen] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -31,6 +33,7 @@ export const ChatSidebar = ({ onBoardUpdate }: ChatSidebarProps) => {
     setInput("");
     setError("");
     setIsPending(true);
+    onPendingChange(true);
     try {
       const result = await sendChat(text, history);
       setMessages((prev) => [...prev, { role: "assistant", content: result.reply }]);
@@ -41,6 +44,7 @@ export const ChatSidebar = ({ onBoardUpdate }: ChatSidebarProps) => {
       setError("Something went wrong. Please try again.");
     } finally {
       setIsPending(false);
+      onPendingChange(false);
     }
   };
 

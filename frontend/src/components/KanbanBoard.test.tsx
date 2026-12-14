@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { initialData, type BoardData } from "@/lib/kanban";
@@ -128,5 +128,22 @@ describe("KanbanBoard", () => {
     expect(within(card).getByText("Align roadmap themes")).toBeInTheDocument();
     expect(within(card).queryByText("Discarded")).not.toBeInTheDocument();
     expect(savedBoards()).toHaveLength(0);
+  });
+
+  it("shows an error when a save fails, and clears it after a later save works", async () => {
+    await renderBoard();
+    fetchMock.mockImplementationOnce(async () => new Response(null, { status: 401 }));
+    const titleInput = () => within(getFirstColumn()).getByLabelText("Column title");
+    await userEvent.clear(titleInput());
+    await userEvent.type(titleInput(), "Ideas{Enter}");
+    expect(
+      await screen.findByText(/could not be saved/i, { selector: "[role=alert]" })
+    ).toBeInTheDocument();
+
+    await userEvent.clear(titleInput());
+    await userEvent.type(titleInput(), "Ideas again{Enter}");
+    await waitFor(() =>
+      expect(screen.queryByText(/could not be saved/i)).not.toBeInTheDocument()
+    );
   });
 });
