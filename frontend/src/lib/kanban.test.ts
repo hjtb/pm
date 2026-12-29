@@ -1,4 +1,19 @@
-import { moveCard, type Column } from "@/lib/kanban";
+import { cardMatches, moveCard, type Column } from "@/lib/kanban";
+
+describe("cardMatches", () => {
+  const card = { id: "c", title: "Ship Marketing page", details: "Final copy approved" };
+
+  it("matches title or details, ignoring case and surrounding spaces", () => {
+    expect(cardMatches(card, "marketing")).toBe(true);
+    expect(cardMatches(card, "  COPY ")).toBe(true);
+    expect(cardMatches(card, "roadmap")).toBe(false);
+  });
+
+  it("matches everything for an empty query", () => {
+    expect(cardMatches(card, "")).toBe(true);
+    expect(cardMatches(card, "   ")).toBe(true);
+  });
+});
 
 describe("moveCard", () => {
   const baseColumns: Column[] = [

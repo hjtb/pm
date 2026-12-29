@@ -130,6 +130,34 @@ test("deletes a card and it persists", async ({ page }) => {
   await expect(page.getByTestId("card-card-7")).toHaveCount(0);
 });
 
+test("search filters cards and disables dragging", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Close chat" }).click();
+  await page.getByLabel("Search cards").fill("roadmap");
+  await expect(page.getByTestId("card-card-1")).toBeVisible();
+  await expect(page.locator('[data-testid^="card-"]')).toHaveCount(1);
+
+  // A drag attempt while filtering must not move the card or save.
+  let saves = 0;
+  page.on("request", (request) => {
+    if (request.method() === "PUT") saves += 1;
+  });
+  const cardBox = await page.getByTestId("card-card-1").boundingBox();
+  const columnBox = await page.getByTestId("column-col-review").boundingBox();
+  if (!cardBox || !columnBox) {
+    throw new Error("Unable to resolve drag coordinates.");
+  }
+  await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(columnBox.x + columnBox.width / 2, columnBox.y + 120, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.getByTestId("column-col-backlog").getByTestId("card-card-1")).toBeVisible();
+  expect(saves).toBe(0);
+
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page.locator('[data-testid^="card-"]')).toHaveCount(8);
+});
+
 test("activity panel lists a change", async ({ page }) => {
   await page.goto("/");
   const saved = waitForSave(page);

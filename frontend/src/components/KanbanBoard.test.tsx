@@ -39,6 +39,20 @@ describe("KanbanBoard", () => {
     expect(savedBoards()).toHaveLength(0);
   });
 
+  it("filters cards by search text and clears the filter", async () => {
+    await renderBoard();
+    await userEvent.type(screen.getByLabelText("Search cards"), "SIGNALS");
+    expect(screen.getByTestId("card-card-2")).toBeInTheDocument();
+    expect(screen.queryByTestId("card-card-1")).not.toBeInTheDocument();
+    expect(within(getFirstColumn()).getByTitle("1 cards")).toBeInTheDocument();
+    expect(within(screen.getByTestId("column-col-done")).getByText("No matches")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getByTestId("card-card-1")).toBeInTheDocument();
+    expect(within(getFirstColumn()).getByTitle("2 cards")).toBeInTheDocument();
+    expect(savedBoards()).toHaveLength(0);
+  });
+
   it("renames a column on blur and saves it", async () => {
     await renderBoard();
     const input = within(getFirstColumn()).getByLabelText("Column title");

@@ -36,9 +36,9 @@ Spec for an automated loop. Each pass does the next unchecked part below, end to
 
 ## Part 3: Search and filter
 
-- [ ] Frontend only: a search input in the header filters cards by case-insensitive text in title or details; column counts show matches
-- [ ] While a filter is active, drag and drop is disabled (hidden cards would make reordering ambiguous); clearing the filter restores it
-- [ ] Tests: unit test for filtering, e2e for typing a query
+- [x] Frontend only: a search input in the header filters cards by case-insensitive text in title or details; column counts show matches
+- [x] While a filter is active, drag and drop is disabled (hidden cards would make reordering ambiguous); clearing the filter restores it
+- [x] Tests: unit test for filtering, e2e for typing a query
 
 ## Part 4: API tokens
 

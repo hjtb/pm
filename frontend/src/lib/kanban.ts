@@ -166,3 +166,13 @@ export const createId = (prefix: string) => {
   const timePart = Date.now().toString(36);
   return `${prefix}-${randomPart}${timePart}`;
 };
+
+// Case-insensitive match on title or details; an empty query matches every card.
+export const cardMatches = (card: Card, query: string) => {
+  const needle = query.trim().toLowerCase();
+  return (
+    !needle ||
+    card.title.toLowerCase().includes(needle) ||
+    card.details.toLowerCase().includes(needle)
+  );
+};

@@ -10,6 +10,7 @@ type KanbanColumnProps = {
   column: Column;
   accent: string;
   cards: Card[];
+  isFiltering: boolean;
   onRename: (columnId: string, title: string) => void;
   onAddCard: (columnId: string, title: string, details: string) => void;
   onDeleteCard: (columnId: string, cardId: string) => void;
@@ -20,6 +21,7 @@ export const KanbanColumn = ({
   column,
   accent,
   cards,
+  isFiltering,
   onRename,
   onAddCard,
   onDeleteCard,
@@ -66,7 +68,11 @@ export const KanbanColumn = ({
         </span>
       </div>
       <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-1">
-        <SortableContext items={column.cardIds} strategy={verticalListSortingStrategy}>
+        <SortableContext
+          items={column.cardIds}
+          strategy={verticalListSortingStrategy}
+          disabled={isFiltering}
+        >
           {cards.map((card) => (
             <KanbanCard
               key={card.id}
@@ -78,7 +84,7 @@ export const KanbanColumn = ({
         </SortableContext>
         {cards.length === 0 && (
           <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-[var(--stroke)] px-3 py-6 text-center text-xs font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
-            Drop a card here
+            {isFiltering ? "No matches" : "Drop a card here"}
           </div>
         )}
       </div>

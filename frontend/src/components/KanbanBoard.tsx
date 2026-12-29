@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { History, LogOut } from "lucide-react";
+import { History, LogOut, Search, X } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -20,7 +20,7 @@ import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { ActivityPanel } from "@/components/ActivityPanel";
 import { MusicToggle } from "@/components/MusicToggle";
-import { createId, moveCard, type BoardData } from "@/lib/kanban";
+import { cardMatches, createId, moveCard, type BoardData } from "@/lib/kanban";
 import { getBoard, saveBoard } from "@/lib/api";
 
 // Neon colour per column, left to right.
@@ -44,6 +44,10 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
   const [loadFailed, setLoadFailed] = useState(false);
   const [isAiPending, setIsAiPending] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
+  const [query, setQuery] = useState("");
+  // Hidden cards would make drop positions ambiguous, so the columns disable dragging
+  // while filtering.
+  const isFiltering = query.trim() !== "";
   // Saves run one at a time, in order, so an older board can never overwrite a newer one.
   const saveQueue = useRef(Promise.resolve());
 
@@ -169,6 +173,31 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <div className="relative">
+              <Search
+                size={14}
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search cards"
+                aria-label="Search cards"
+                className="h-9 w-56 rounded-md border border-[var(--stroke)] bg-black/40 pl-8 pr-8 text-sm text-[var(--text)] placeholder:text-[var(--muted)] outline-none transition focus:border-[var(--cyan)] focus:shadow-[var(--glow)] [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  title="Clear search"
+                  className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--cyan)]"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
             <MusicToggle />
             <button
               type="button"
@@ -224,7 +253,10 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
                 key={column.id}
                 column={column}
                 accent={COLUMN_ACCENTS[index % COLUMN_ACCENTS.length]}
-                cards={column.cardIds.map((cardId) => board.cards[cardId])}
+                cards={column.cardIds
+                  .map((cardId) => board.cards[cardId])
+                  .filter((card) => cardMatches(card, query))}
+                isFiltering={isFiltering}
                 onRename={handleRenameColumn}
                 onAddCard={handleAddCard}
                 onDeleteCard={handleDeleteCard}
