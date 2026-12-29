@@ -49,11 +49,11 @@ Spec for an automated loop. Each pass does the next unchecked part below, end to
 
 ## Part 5: MCP server
 
-- [ ] Add the official `mcp` Python SDK; mount a FastMCP streamable HTTP app at `/mcp` in the FastAPI app (stateless HTTP, JSON responses)
-- [ ] Auth: `Authorization: Bearer pm_...` checked against `api_tokens`; requests without a valid token get 401
-- [ ] Tools: `get_board`, `add_card(column_id, title, details)`, `edit_card(card_id, title?, details?)`, `move_card(card_id, column_id, position?)`, `delete_card(card_id)`, `rename_column(column_id, title)`. Each validates through the `Board` model and saves through the same path as the UI, recording activity with source `mcp`
-- [ ] Tests using the SDK's client against the app (list tools, call each tool, bad token rejected)
-- [ ] Docs: how to connect Claude Code (`claude mcp add --transport http pm http://localhost:8000/mcp/ --header "Authorization: Bearer <token>"`) and Claude Desktop
+- [x] Add the official `mcp` Python SDK; mount a FastMCP streamable HTTP app at `/mcp` in the FastAPI app (stateless HTTP, JSON responses)
+- [x] Auth: `Authorization: Bearer pm_...` checked against `api_tokens`; requests without a valid token get 401
+- [x] Tools: `get_board`, `add_card(column_id, title, details)`, `edit_card(card_id, title?, details?)`, `move_card(card_id, column_id, position?)`, `delete_card(card_id)`, `rename_column(column_id, title)`. Each validates through the `Board` model and saves through the same path as the UI, recording activity with source `mcp`
+- [x] Tests using the SDK's client against the app (list tools, call each tool, bad token rejected)
+- [x] Docs: how to connect Claude Code (`claude mcp add --transport http pm http://localhost:8000/mcp/ --header "Authorization: Bearer <token>"`) and Claude Desktop
 
 ## Part 6: Review and polish
 

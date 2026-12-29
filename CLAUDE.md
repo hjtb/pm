@@ -10,6 +10,8 @@ Each area has its own detailed notes; read the relevant one before changing code
 - `scripts/AGENTS.md` - Docker start and stop
 - `docs/PLAN.md` - the part-by-part plan with checklists; tick items off as they are done and stop for user approval where it says so
 - `docs/DATABASE.md`, `docs/board.schema.json` - storage design and board JSON shape
+- `docs/MCP.md` - connecting Claude Code and Claude Desktop to the MCP server, tool list
+- `docs/RALPH.md` - spec and checklist for the improvement loop (users, activity, search, tokens, MCP)
 - `docs/code_review.md` - review findings; the actions not marked "(fixed)" are still open
 
 ## Commands
@@ -42,5 +44,7 @@ The board is a single JSON blob per user in SQLite (`DB_PATH`, `/app/data/app.db
 The frontend always saves the whole board (`PUT /api/board`) after every change; there are no per-card endpoints. Every save (UI, AI or MCP) goes through `db.save_board`, which records one `activity` row per change.
 
 AI chat (`POST /api/chat`): chat history lives only in browser state and is sent with each request. The backend sends the current board, history and message to OpenRouter (OpenAI SDK, model from `OPENROUTER_MODEL`) requesting strict structured output `{reply, board | null}`. Because strict JSON schemas cannot express the `cards` dict, the AI sees and returns a nested board (cards inside columns); `to_ai_board` / `from_ai_board` in `backend/app/ai.py` convert. An AI board that fails validation is not saved. When a board is returned, the frontend replaces its state without re-saving (the backend already saved it).
+
+MCP: `/mcp/` (`backend/app/mcp_server.py`, connection guide in `docs/MCP.md`) exposes board tools to AI tools, authenticated with per-user API tokens created in the app (`/api/tokens`, stored as sha256). MCP tests use the SDK client over `httpx2.ASGITransport` with base URL `http://localhost:8000` and start the app lifespan once per session (`tests/test_mcp.py`).
 
 Auth: users sign up (`POST /api/signup`) and sign in against the `users` table (scrypt password hashes; the demo account `user` / `password` is seeded on each connect if missing). The username is stored in a Starlette signed session cookie (secret from `SESSION_SECRET`, otherwise random at startup, so a restart signs everyone out); protected routes use the `current_user` dependency in `backend/app/auth.py`.
