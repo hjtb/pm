@@ -67,6 +67,42 @@ test("moves a card between columns and it persists", async ({ page }) => {
   await expect(targetColumn.getByTestId("card-card-1")).toBeVisible();
 });
 
+test("drops a card into the middle of an empty column", async ({ page }) => {
+  // Empty In Progress while its neighbours keep their cards.
+  await page.request.put("/api/board", {
+    data: {
+      ...initialData,
+      columns: initialData.columns.map((column) =>
+        column.id === "col-progress"
+          ? { ...column, cardIds: [] }
+          : column.id === "col-review"
+            ? { ...column, cardIds: ["card-4", "card-5", "card-6"] }
+            : column
+      ),
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Close chat" }).click();
+  const cardBox = await page.getByTestId("card-card-3").boundingBox();
+  const targetColumn = page.getByTestId("column-col-progress");
+  const columnBox = await targetColumn.boundingBox();
+  if (!cardBox || !columnBox) {
+    throw new Error("Unable to resolve drag coordinates.");
+  }
+
+  const saved = waitForSave(page);
+  await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    columnBox.x + columnBox.width / 2,
+    columnBox.y + columnBox.height / 2,
+    { steps: 12 }
+  );
+  await page.mouse.up();
+  await saved;
+  await expect(targetColumn.getByTestId("card-card-3")).toBeVisible();
+});
+
 test("edits a card and it persists", async ({ page }) => {
   await page.goto("/");
   const card = page.getByTestId("card-card-2");

@@ -10,6 +10,8 @@ import {
   useSensor,
   useSensors,
   closestCorners,
+  pointerWithin,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
@@ -22,6 +24,13 @@ import { getBoard, saveBoard } from "@/lib/api";
 
 // Neon colour per column, left to right.
 const COLUMN_ACCENTS = ["#2fe6ff", "#3d8bff", "#c45cff", "#ff4fa3", "#ecad0a"];
+
+// Prefer what is under the pointer: closestCorners alone measures against the whole
+// full-height column, so in an empty column a card in the next column wins.
+const collisionDetection: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length > 0 ? hits : closestCorners(args);
+};
 
 type KanbanBoardProps = {
   onLogout: () => void;
@@ -183,7 +192,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
 
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCorners}
+          collisionDetection={collisionDetection}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >

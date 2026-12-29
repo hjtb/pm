@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 FAILED_REPLY = "Sorry, I could not get an answer from the AI. Please try again."
 
-MODEL = os.environ.get("OPENROUTER_MODEL", "meta/muse-ember-1.1:free")
+MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-super-vl:free")
 
 SYSTEM_PROMPT = """You are the assistant in a Kanban board app. You help the user manage their board.
 
