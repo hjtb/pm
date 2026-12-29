@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { login } from "@/lib/api";
+import { login, signup } from "@/lib/api";
 import { inputClass } from "@/components/KanbanCard";
 
 type LoginFormProps = {
@@ -10,10 +10,18 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSignUp, setIsSignUp] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (await login(username, password)) {
+    if (isSignUp) {
+      const message = await signup(username, password);
+      if (message) {
+        setError(message);
+      } else {
+        onLogin(username);
+      }
+    } else if (await login(username, password)) {
       onLogin(username);
     } else {
       setError("Invalid username or password");
@@ -31,7 +39,7 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
             Kanban Studio
           </h1>
           <p className="mt-2 text-xs font-semibold uppercase tracking-[0.35em] text-[var(--muted)]">
-            Enter the grid
+            {isSignUp ? "Create your account" : "Enter the grid"}
           </p>
         </div>
         <input
@@ -49,7 +57,7 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Password"
           aria-label="Password"
-          autoComplete="current-password"
+          autoComplete={isSignUp ? "new-password" : "current-password"}
           className={inputClass}
           required
         />
@@ -62,7 +70,17 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
           type="submit"
           className="w-full rounded-md bg-[var(--magenta)] py-2 font-display text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-[var(--glow-magenta)] transition hover:brightness-110"
         >
-          Sign in
+          {isSignUp ? "Sign up" : "Sign in"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setIsSignUp(!isSignUp);
+            setError("");
+          }}
+          className="w-full text-xs font-semibold uppercase tracking-[0.2em] text-[var(--cyan)] hover:underline"
+        >
+          {isSignUp ? "Have an account? Log in" : "New here? Create an account"}
         </button>
       </form>
     </main>

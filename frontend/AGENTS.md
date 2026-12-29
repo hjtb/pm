@@ -6,8 +6,8 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. Built as a static
 
 - `src/app/layout.tsx` - root layout; loads fonts (Orbitron for display, Rajdhani for body), `globals.css`, and the fixed `.tron-backdrop` (animated perspective grid behind every page)
 - `src/app/page.tsx` - client page; calls `/api/me` on load and shows `LoginForm` when signed out, `KanbanBoard` when signed in, or an error if the server cannot be reached
-- `src/lib/api.ts` - fetch helpers: `getMe`, `login`, `logout`, `getBoard`, `saveBoard`, `sendChat`
-- `src/components/LoginForm.tsx` - username/password form; shows an error on failed sign in
+- `src/lib/api.ts` - fetch helpers: `getMe`, `login`, `signup` (returns an error message or null), `logout`, `getBoard`, `saveBoard`, `sendChat`
+- `src/components/LoginForm.tsx` - username/password form with a toggle between Sign in and Sign up; shows the error from a failed sign in or sign up (taken username, invalid input)
 - `src/app/globals.css` - Tailwind import, CSS variables for the dark neon theme (`--cyan`, `--magenta`, `--gold`, `--bg`, `--panel`, `--panel-strong`, `--text`, `--muted`, `--stroke`, `--glow*`), the `.tron-backdrop` grid and the equalizer animation (both off under `prefers-reduced-motion`)
 - `src/lib/music.ts` - `startMusic()` synthesizes an original French house loop (122 BPM, kick sidechain pumping a bass / chord stab / arp bus, slow filter sweep) with the Web Audio API and returns a stop function; no audio files
 - `src/components/MusicToggle.tsx` - header button (`Play music` / `Stop music`) that starts and stops the loop; audio needs a user gesture, so it is off until clicked, and it stops on unmount (log out)

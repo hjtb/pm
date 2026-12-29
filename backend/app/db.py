@@ -1,15 +1,22 @@
+import hashlib
+import hmac
 import os
+import secrets
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
 from app.models import DEFAULT_BOARD, Board
 
+DEMO_USERNAME = "user"
+DEMO_PASSWORD = "password"
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
-    id         INTEGER PRIMARY KEY,
-    username   TEXT NOT NULL UNIQUE,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id            INTEGER PRIMARY KEY,
+    username      TEXT NOT NULL UNIQUE,
+    password_hash TEXT,
+    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS boards (
     id         INTEGER PRIMARY KEY,
@@ -20,16 +27,69 @@ CREATE TABLE IF NOT EXISTS boards (
 """
 
 
+def _scrypt(password: str, salt: bytes) -> bytes:
+    return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    return f"{salt.hex()}:{_scrypt(password, salt).hex()}"
+
+
+def _verify(password: str, stored: str) -> bool:
+    salt, digest = stored.split(":")
+    return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt)).hex(), digest)
+
+
 def connect() -> sqlite3.Connection:
     path = Path(os.environ.get("DB_PATH", "data/app.db"))
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.executescript(SCHEMA)
+    # Requests run in parallel threads: take the write lock before checking, so only
+    # one connection adds the column or seeds the demo account.
+    conn.execute("BEGIN IMMEDIATE")
+    with conn:
+        columns = [row[1] for row in conn.execute("PRAGMA table_info(users)")]
+        if "password_hash" not in columns:
+            # Databases created before accounts existed.
+            conn.execute("ALTER TABLE users ADD COLUMN password_hash TEXT")
+        row = conn.execute(
+            "SELECT password_hash FROM users WHERE username = ?", (DEMO_USERNAME,)
+        ).fetchone()
+        if not row or not row[0]:
+            conn.execute(
+                """
+                INSERT INTO users (username, password_hash) VALUES (?, ?)
+                ON CONFLICT (username) DO UPDATE SET password_hash = excluded.password_hash
+                """,
+                (DEMO_USERNAME, hash_password(DEMO_PASSWORD)),
+            )
     return conn
 
 
+def create_user(username: str, password: str) -> bool:
+    """Returns False if the username is taken."""
+    with closing(connect()) as conn, conn:
+        try:
+            conn.execute(
+                "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+                (username, hash_password(password)),
+            )
+        except sqlite3.IntegrityError:
+            return False
+    return True
+
+
+def check_password(username: str, password: str) -> bool:
+    with closing(connect()) as conn:
+        row = conn.execute(
+            "SELECT password_hash FROM users WHERE username = ?", (username,)
+        ).fetchone()
+    return bool(row and row[0]) and _verify(password, row[0])
+
+
 def _user_id(conn: sqlite3.Connection, username: str) -> int:
-    conn.execute("INSERT OR IGNORE INTO users (username) VALUES (?)", (username,))
     return conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()[0]
 
 

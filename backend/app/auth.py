@@ -1,8 +1,7 @@
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-USERNAME = "user"
-PASSWORD = "password"
+from app import db
 
 router = APIRouter(prefix="/api")
 
@@ -12,6 +11,11 @@ class Credentials(BaseModel):
     password: str
 
 
+class SignUp(BaseModel):
+    username: str = Field(pattern=r"^[a-zA-Z0-9_-]{3,32}$")
+    password: str = Field(min_length=8, max_length=256)
+
+
 def current_user(request: Request) -> str:
     username = request.session.get("username")
     if not username:
@@ -19,9 +23,17 @@ def current_user(request: Request) -> str:
     return username
 
 
+@router.post("/signup")
+def signup(credentials: SignUp, request: Request):
+    if not db.create_user(credentials.username, credentials.password):
+        raise HTTPException(status_code=409, detail="Username is taken")
+    request.session["username"] = credentials.username
+    return {"username": credentials.username}
+
+
 @router.post("/login")
 def login(credentials: Credentials, request: Request):
-    if credentials.username != USERNAME or credentials.password != PASSWORD:
+    if not db.check_password(credentials.username, credentials.password):
         raise HTTPException(status_code=401, detail="Invalid username or password")
     request.session["username"] = credentials.username
     return {"username": credentials.username}

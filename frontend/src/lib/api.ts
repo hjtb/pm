@@ -18,6 +18,22 @@ export const login = async (username: string, password: string) => {
   return response.ok;
 };
 
+// Returns an error message, or null on success (the new user is signed in).
+export const signup = async (username: string, password: string) => {
+  const response = await fetch("/api/signup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (response.ok) {
+    return null;
+  }
+  if (response.status === 409) {
+    return "That username is taken";
+  }
+  return "Use 3-32 letters, numbers, _ or - for the username and at least 8 characters for the password";
+};
+
 export const logout = async () => {
   await fetch("/api/logout", { method: "POST" });
 };

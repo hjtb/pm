@@ -169,7 +169,7 @@ The current suite is good. Add tests alongside the fixes:
 These were checked and are fine for the MVP:
 
 - **CSRF:** the session cookie is `SameSite=Strict`, which covers it for same-origin JSON APIs.
-- **Hardcoded credentials:** required by the MVP spec.
+- **Credentials:** real accounts with scrypt hashes; the seeded demo account `user` / `password` remains for the demo and tests.
 - **Prompt injection through card text:** single-user board; the AI can only change that user's own board, and every AI board goes through full validation.
 - **SQL:** all queries are parameterised. Opening a connection and running `CREATE TABLE IF NOT EXISTS` on every request is cheap at this scale.
 - **Board shape:** `models.py`, `kanban.ts` and `board.schema.json` agree.

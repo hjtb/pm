@@ -5,9 +5,9 @@ Python FastAPI app, managed with uv.
 ## Structure
 
 - `app/main.py` - FastAPI app; API routes under `/api`; static site mounted at `/` from `STATIC_DIR` (default `backend/static/`, gitignored). In Docker this holds the built frontend
-- `app/auth.py` - hardcoded sign in (`user` / `password`) stored in a signed session cookie (`SessionMiddleware`, secret from `SESSION_SECRET` or random at startup); `current_user` dependency for protected routes
+- `app/auth.py` - sign up (username `^[a-zA-Z0-9_-]{3,32}$`, password 8-256 chars) and sign in against the database; the username is stored in a signed session cookie (`SessionMiddleware`, secret from `SESSION_SECRET` or random at startup); `current_user` dependency for protected routes
 - `app/models.py` - Pydantic `Card`, `Column`, `Board` with consistency validation (fixed column ids in order, every card in exactly one column, keys match ids); `DEFAULT_BOARD` seed
-- `app/db.py` - SQLite via `sqlite3`; file at `DB_PATH` (default `data/app.db`); tables created on each connect if missing; `get_board` (creates user and seeds default board on first read), `save_board`. See `docs/DATABASE.md`
+- `app/db.py` - SQLite via `sqlite3`; file at `DB_PATH` (default `data/app.db`); on each connect, under a write lock (`BEGIN IMMEDIATE`, as requests run in parallel threads): creates missing tables, adds `users.password_hash` to older databases, and seeds the demo account `user` / `password` if it has no hash. `hash_password` (scrypt, random 16-byte salt, stored as `salt:hash` hex), `create_user` (False if taken), `check_password`, `get_board` (seeds the default board on first read), `save_board`. See `docs/DATABASE.md`
 - `app/board.py` - board routes
 - `app/ai.py` - OpenRouter client (OpenAI SDK, `OPENROUTER_API_KEY`); model from `OPENROUTER_MODEL`, default `nvidia/nemotron-3.5-super-vl:free` (free, rate limited by OpenRouter). `complete(messages)` returns plain text. `chat(board, history, message)` sends the system prompt with the board, the history and the message, requesting strict structured output `{reply, board | null}` with `provider.require_parameters` so OpenRouter only routes to providers that support it. The AI sees and returns a nested board (columns containing card lists, since strict schemas cannot express the `cards` dict); `to_ai_board` / `from_ai_board` convert, and `from_ai_board` applies the normal `Board` validation. An invalid AI board is not applied and a note is added to the reply. If the OpenRouter call fails or its output cannot be parsed, the error is logged and `FAILED_REPLY` is returned with no board, so `/api/chat` does not return 500
 - `app/chat.py` - chat route; saves the AI's board when it returns one
@@ -16,6 +16,7 @@ Python FastAPI app, managed with uv.
 ## Routes
 
 - `GET /api/health` - returns `{"status": "ok"}`
+- `POST /api/signup` - `{username, password}`; creates the user and signs them in; 409 if the username is taken, 422 if invalid
 - `POST /api/login` - `{username, password}`; 401 on bad credentials
 - `POST /api/logout` - clears the session
 - `GET /api/me` - `{username}` or 401

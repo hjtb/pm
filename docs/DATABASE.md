@@ -10,9 +10,10 @@ SQLite, accessed with Python's standard library `sqlite3`. Each user's board is 
 
 ```sql
 CREATE TABLE IF NOT EXISTS users (
-    id         INTEGER PRIMARY KEY,
-    username   TEXT NOT NULL UNIQUE,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id            INTEGER PRIMARY KEY,
+    username      TEXT NOT NULL UNIQUE,
+    password_hash TEXT,
+    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS boards (
@@ -23,7 +24,7 @@ CREATE TABLE IF NOT EXISTS boards (
 );
 ```
 
-- `users` supports many users. There is no password column: the MVP sign in is hardcoded. A password hash column is added when real accounts are needed.
+- `users` holds accounts. `password_hash` is scrypt with a random 16-byte salt, stored as `salt:hash` in hex. It is nullable because databases from before accounts existed get the column added by `ALTER TABLE`; the demo account `user` / `password` is then given a hash. Signing up creates a row; the first board read seeds the default board.
 - `boards.user_id` is `UNIQUE`, giving one board per user. Dropping that constraint is all that is needed for multiple boards later.
 - `boards.data` holds the board JSON described in [board.schema.json](board.schema.json), the same shape as the frontend `BoardData` type.
 

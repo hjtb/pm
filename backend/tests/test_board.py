@@ -12,9 +12,13 @@ def board_json():
     return DEFAULT_BOARD.model_dump()
 
 
-def test_database_created_when_missing(client, db_path):
+def test_database_created_when_missing(db_path):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
     assert not db_path.exists()
-    client.get("/api/board")
+    TestClient(app).post("/api/login", json={"username": "user", "password": "password"})
     assert db_path.exists()
     tables = {row[0] for row in sqlite3.connect(db_path).execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"users", "boards"} <= tables
@@ -53,6 +57,7 @@ def test_add_and_delete_cards(client):
 def test_boards_isolated_per_user(client):
     other = DEFAULT_BOARD.model_copy(deep=True)
     other.columns[0].title = "Other user's backlog"
+    db.create_user("other", "other-password")
     db.save_board("other", other)
 
     assert client.get("/api/board").json() == board_json()
