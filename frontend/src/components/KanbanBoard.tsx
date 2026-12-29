@@ -27,6 +27,9 @@ import { getBoard, saveBoard } from "@/lib/api";
 // Neon colour per column, left to right.
 const COLUMN_ACCENTS = ["#2fe6ff", "#3d8bff", "#c45cff", "#ff4fa3", "#ecad0a"];
 
+const headerButtonClass =
+  "flex h-9 w-9 items-center justify-center rounded-md border border-[var(--stroke)] text-[var(--muted)] transition hover:border-[var(--cyan)] hover:text-[var(--cyan)] hover:shadow-[var(--glow)]";
+
 // Prefer what is under the pointer: closestCorners alone measures against the whole
 // full-height column, so in an empty column a card in the next column wins.
 const collisionDetection: CollisionDetection = (args) => {
@@ -206,7 +209,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
               aria-label="Activity"
               aria-pressed={panel === "activity"}
               title="Activity"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--stroke)] text-[var(--muted)] transition hover:border-[var(--cyan)] hover:text-[var(--cyan)] hover:shadow-[var(--glow)]"
+              className={headerButtonClass}
             >
               <History size={16} />
             </button>
@@ -216,7 +219,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
               aria-label="API tokens"
               aria-pressed={panel === "tokens"}
               title="API tokens"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--stroke)] text-[var(--muted)] transition hover:border-[var(--cyan)] hover:text-[var(--cyan)] hover:shadow-[var(--glow)]"
+              className={headerButtonClass}
             >
               <KeyRound size={16} />
             </button>

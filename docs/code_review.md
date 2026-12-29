@@ -1,5 +1,26 @@
 # Code Review
 
+## Branch `ralph-improvements` (2026-12-29)
+
+Scope: everything added on the branch (user accounts, activity history, search, API tokens, MCP server). Checked for bugs, auth on every route, token handling, input limits and leftover complexity.
+
+Auth coverage: every `/api` route except `health`, `signup`, `login` and `logout` depends on `current_user`; `/mcp/` is wrapped by `TokenAuth`. Tokens are random 32-byte values stored as sha256, shown once, revocable, and scoped to their owner. Passwords use scrypt with a per-user salt and constant-time comparison.
+
+| # | Severity | Area | Action |
+|---|----------|------|--------|
+| B1 | Medium | Backend | A signed session cookie for a user missing from the database (for example after resetting the `pm-data` volume with a fixed `SESSION_SECRET`) crashed protected routes with a 500. `current_user` now returns 401 (fixed, test added) |
+| B2 | Medium | Backend | Login accepted passwords of any length and hashed them with scrypt, letting one request cost a lot of CPU. Login input is now capped like signup (fixed, test added) |
+| B3 | Low | Backend | Every connection took a write lock to check the schema and demo account, so all requests queued briefly. Now done once per database file (fixed) |
+| B4 | Low | Backend | The MCP token lookup ran blocking sqlite on the event loop. It now runs in a worker thread, like the sync tools (fixed) |
+| B5 | Low | Frontend | Duplicated header button classes (fixed) |
+| B6 | Low | Backend | The `activity` table grows without limit; only the latest 50 rows are read. Prune old rows if it ever matters (open) |
+| B7 | Low | Frontend | An open tab does not see MCP or other-tab changes until reloaded, and its next save overwrites them (whole-board saves, last write wins). Documented in `docs/MCP.md` (open) |
+| B8 | Low | Backend | `/mcp` without the trailing slash is served by the static site (a POST gets 405). Documented; the URL shown in the app has the slash (open) |
+| B9 | Low | Backend | Usernames are case-sensitive, so `Alice` and `alice` are different accounts (open, by design for now) |
+| B10 | Low | Backend | Card and column text, and chat messages, have no length limit (pre-existing; open) |
+
+## Earlier review
+
 Date: 2026-12-14. Scope: the whole repo (backend, frontend, Docker, scripts, docs) at commit `c4f68ca`.
 
 ## Summary

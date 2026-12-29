@@ -1,6 +1,6 @@
 # MCP server
 
-The app serves an MCP server at `http://localhost:8000/mcp/` (Streamable HTTP, stateless, JSON responses), so AI tools can read and change your board. Note the trailing slash.
+The app serves an MCP server at `http://localhost:8000/mcp/` (Streamable HTTP, stateless, JSON responses), so AI tools can read and change your board. Note the trailing slash: `/mcp` without it is not the MCP endpoint (a POST gets 405).
 
 ## Get a token
 

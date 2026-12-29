@@ -7,8 +7,8 @@ router = APIRouter(prefix="/api")
 
 
 class Credentials(BaseModel):
-    username: str
-    password: str
+    username: str = Field(max_length=32)
+    password: str = Field(max_length=256)  # bounds the scrypt work per attempt
 
 
 class SignUp(BaseModel):
@@ -18,7 +18,8 @@ class SignUp(BaseModel):
 
 def current_user(request: Request) -> str:
     username = request.session.get("username")
-    if not username:
+    # A signed cookie can outlive its user, e.g. after the database is reset.
+    if not username or not db.user_exists(username):
         raise HTTPException(status_code=401, detail="Not signed in")
     return username
 

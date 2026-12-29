@@ -57,6 +57,6 @@ Spec for an automated loop. Each pass does the next unchecked part below, end to
 
 ## Part 6: Review and polish
 
-- [ ] Review the whole branch diff for bugs, security issues (auth on every route, token handling, input limits) and leftover complexity; fix what is found
-- [ ] Make sure `docs/code_review.md` reflects anything left open, README covers sign up and MCP briefly
-- [ ] Full check run green, final commit pushed
+- [x] Review the whole branch diff for bugs, security issues (auth on every route, token handling, input limits) and leftover complexity; fix what is found
+- [x] Make sure `docs/code_review.md` reflects anything left open, README covers sign up and MCP briefly
+- [x] Full check run green, final commit pushed

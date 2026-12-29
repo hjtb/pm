@@ -95,6 +95,21 @@ def test_existing_database_gets_password_column(db_path):
     assert codes == [200] * 8
 
 
+def test_session_for_missing_user_is_signed_out(tmp_path, monkeypatch):
+    # A still-valid cookie after the database was reset (SESSION_SECRET is fixed).
+    client = TestClient(app)
+    signup(client)
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "fresh" / "app.db"))
+    assert client.get("/api/board").status_code == 401
+    assert client.get("/api/me").status_code == 401
+
+
+def test_login_password_length_is_limited():
+    client = TestClient(app)
+    response = client.post("/api/login", json={"username": "user", "password": "x" * 257})
+    assert response.status_code == 422
+
+
 def test_logout_clears_session():
     client = TestClient(app)
     login(client)

@@ -4,6 +4,7 @@ import secrets
 from collections.abc import Callable
 from typing import Annotated
 
+import anyio.to_thread
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field, ValidationError
@@ -139,7 +140,10 @@ class TokenAuth:
         if scope["type"] == "http":
             header = dict(scope["headers"]).get(b"authorization", b"").decode()
             scheme, _, token = header.partition(" ")
-            username = db.user_for_token(token) if scheme.lower() == "bearer" and token else None
+            username = None
+            if scheme.lower() == "bearer" and token:
+                # sqlite is blocking: keep it off the event loop, like the sync tools.
+                username = await anyio.to_thread.run_sync(db.user_for_token, token)
             if not username:
                 response = JSONResponse(
                     {"detail": "Missing or invalid API token"},

@@ -56,10 +56,10 @@ def _verify(password: str, stored: str) -> bool:
     return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt)).hex(), digest)
 
 
-def connect() -> sqlite3.Connection:
-    path = Path(os.environ.get("DB_PATH", "data/app.db"))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+_ready: set[Path] = set()
+
+
+def _init(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
     # Requests run in parallel threads: take the write lock before checking, so only
     # one connection adds the column or seeds the demo account.
@@ -80,8 +80,16 @@ def connect() -> sqlite3.Connection:
                 """,
                 (DEMO_USERNAME, hash_password(DEMO_PASSWORD)),
             )
-    return conn
 
+
+def connect() -> sqlite3.Connection:
+    path = Path(os.environ.get("DB_PATH", "data/app.db"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    if path not in _ready:  # once per database file, not on every request
+        _init(conn)
+        _ready.add(path)
+    return conn
 
 def create_user(username: str, password: str) -> bool:
     """Returns False if the username is taken."""
@@ -102,6 +110,11 @@ def check_password(username: str, password: str) -> bool:
             "SELECT password_hash FROM users WHERE username = ?", (username,)
         ).fetchone()
     return bool(row and row[0]) and _verify(password, row[0])
+
+
+def user_exists(username: str) -> bool:
+    with closing(connect()) as conn:
+        return conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone() is not None
 
 
 def _user_id(conn: sqlite3.Connection, username: str) -> int:
