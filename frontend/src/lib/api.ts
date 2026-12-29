@@ -71,6 +71,36 @@ export const getActivity = async (): Promise<ActivityEntry[]> => {
   return response.json();
 };
 
+export type ApiToken = { id: number; name: string; created_at: string };
+
+export const getTokens = async (): Promise<ApiToken[]> => {
+  const response = await fetch("/api/tokens");
+  if (!response.ok) {
+    throw new Error(`Failed to load tokens: ${response.status}`);
+  }
+  return response.json();
+};
+
+// The returned token value is shown once; the server keeps only its hash.
+export const createToken = async (name: string): Promise<ApiToken & { token: string }> => {
+  const response = await fetch("/api/tokens", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to create token: ${response.status}`);
+  }
+  return response.json();
+};
+
+export const deleteToken = async (id: number) => {
+  const response = await fetch(`/api/tokens/${id}`, { method: "DELETE" });
+  if (!response.ok) {
+    throw new Error(`Failed to revoke token: ${response.status}`);
+  }
+};
+
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
 export const sendChat = async (

@@ -32,6 +32,13 @@ CREATE TABLE IF NOT EXISTS activity (
     source     TEXT NOT NULL,
     summary    TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS api_tokens (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    name       TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
 """
 
 
@@ -150,3 +157,51 @@ def get_activity(username: str, limit: int = 50) -> list[dict]:
             (_user_id(conn, username), limit),
         ).fetchall()
     return [{"created_at": row[0], "source": row[1], "summary": row[2]} for row in rows]
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_token(username: str, name: str) -> dict:
+    """Returns the token record including the token itself, which is not stored."""
+    token = "pm_" + secrets.token_urlsafe(32)
+    with closing(connect()) as conn, conn:
+        cursor = conn.execute(
+            "INSERT INTO api_tokens (user_id, name, token_hash) VALUES (?, ?, ?)",
+            (_user_id(conn, username), name, _token_hash(token)),
+        )
+        created_at = conn.execute(
+            "SELECT created_at FROM api_tokens WHERE id = ?", (cursor.lastrowid,)
+        ).fetchone()[0]
+    return {"id": cursor.lastrowid, "name": name, "created_at": created_at, "token": token}
+
+
+def list_tokens(username: str) -> list[dict]:
+    with closing(connect()) as conn:
+        rows = conn.execute(
+            "SELECT id, name, created_at FROM api_tokens WHERE user_id = ? ORDER BY id",
+            (_user_id(conn, username),),
+        ).fetchall()
+    return [{"id": row[0], "name": row[1], "created_at": row[2]} for row in rows]
+
+
+def delete_token(username: str, token_id: int) -> bool:
+    """Returns False if the user has no such token."""
+    with closing(connect()) as conn, conn:
+        cursor = conn.execute(
+            "DELETE FROM api_tokens WHERE id = ? AND user_id = ?",
+            (token_id, _user_id(conn, username)),
+        )
+    return cursor.rowcount == 1
+
+
+def user_for_token(token: str) -> str | None:
+    with closing(connect()) as conn:
+        row = conn.execute(
+            """
+            SELECT users.username FROM api_tokens JOIN users ON users.id = api_tokens.user_id
+            WHERE api_tokens.token_hash = ?
+            """,
+            (_token_hash(token),),
+        ).fetchone()
+    return row[0] if row else None

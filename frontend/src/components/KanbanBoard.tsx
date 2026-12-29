@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { History, LogOut, Search, X } from "lucide-react";
+import { History, KeyRound, LogOut, Search, X } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -19,6 +19,7 @@ import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { ActivityPanel } from "@/components/ActivityPanel";
+import { TokensPanel } from "@/components/TokensPanel";
 import { MusicToggle } from "@/components/MusicToggle";
 import { cardMatches, createId, moveCard, type BoardData } from "@/lib/kanban";
 import { getBoard, saveBoard } from "@/lib/api";
@@ -43,7 +44,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
   const [saveFailed, setSaveFailed] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [isAiPending, setIsAiPending] = useState(false);
-  const [showActivity, setShowActivity] = useState(false);
+  const [panel, setPanel] = useState<"activity" | "tokens" | null>(null);
   const [query, setQuery] = useState("");
   // Hidden cards would make drop positions ambiguous, so the columns disable dragging
   // while filtering.
@@ -201,13 +202,23 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
             <MusicToggle />
             <button
               type="button"
-              onClick={() => setShowActivity(!showActivity)}
+              onClick={() => setPanel(panel === "activity" ? null : "activity")}
               aria-label="Activity"
-              aria-pressed={showActivity}
+              aria-pressed={panel === "activity"}
               title="Activity"
               className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--stroke)] text-[var(--muted)] transition hover:border-[var(--cyan)] hover:text-[var(--cyan)] hover:shadow-[var(--glow)]"
             >
               <History size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPanel(panel === "tokens" ? null : "tokens")}
+              aria-label="API tokens"
+              aria-pressed={panel === "tokens"}
+              title="API tokens"
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--stroke)] text-[var(--muted)] transition hover:border-[var(--cyan)] hover:text-[var(--cyan)] hover:shadow-[var(--glow)]"
+            >
+              <KeyRound size={16} />
             </button>
             <button
               type="button"
@@ -221,7 +232,8 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
           </div>
         </header>
 
-        {showActivity && <ActivityPanel onClose={() => setShowActivity(false)} />}
+        {panel === "activity" && <ActivityPanel onClose={() => setPanel(null)} />}
+        {panel === "tokens" && <TokensPanel onClose={() => setPanel(null)} />}
 
         {saveFailed && (
           <p

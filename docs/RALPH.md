@@ -42,10 +42,10 @@ Spec for an automated loop. Each pass does the next unchecked part below, end to
 
 ## Part 4: API tokens
 
-- [ ] `api_tokens` table: id, user_id, name, token hash (sha256), created_at. Token shown once on creation, prefixed `pm_`
-- [ ] `GET/POST /api/tokens`, `DELETE /api/tokens/{id}` (session auth, own tokens only)
-- [ ] Frontend: header button opens a Tokens panel to create (name), copy once, list and revoke tokens; shows the MCP URL `http://localhost:8000/mcp/` and the `claude mcp add` command
-- [ ] Tests for create, list, revoke and that a revoked token stops working
+- [x] `api_tokens` table: id, user_id, name, token hash (sha256), created_at. Token shown once on creation, prefixed `pm_`
+- [x] `GET/POST /api/tokens`, `DELETE /api/tokens/{id}` (session auth, own tokens only)
+- [x] Frontend: header button opens a Tokens panel to create (name), copy once, list and revoke tokens; shows the MCP URL `http://localhost:8000/mcp/` and the `claude mcp add` command
+- [x] Tests for create, list, revoke and that a revoked token stops working
 
 ## Part 5: MCP server
 

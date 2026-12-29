@@ -171,6 +171,24 @@ test("activity panel lists a change", async ({ page }) => {
   await expect(panel).toHaveCount(0);
 });
 
+test("creates and revokes an API token", async ({ page }) => {
+  const name = `e2e-${Date.now()}`;
+  await page.goto("/");
+  await page.getByRole("button", { name: "API tokens", exact: true }).click();
+  const panel = page.getByRole("region", { name: "API tokens" });
+  await panel.getByLabel("Token name").fill(name);
+  await panel.getByRole("button", { name: "Create" }).click();
+  await expect(panel.getByTestId("new-token")).toHaveText(/^pm_/);
+  await expect(panel.getByText(name, { exact: true })).toBeVisible();
+
+  await panel.getByRole("button", { name: `Revoke ${name}` }).click();
+  await expect(panel.getByText(name, { exact: true })).toHaveCount(0);
+
+  // Opening the activity panel closes the tokens panel.
+  await page.getByRole("button", { name: "Activity", exact: true }).click();
+  await expect(panel).toHaveCount(0);
+});
+
 test("renames a column and it persists", async ({ page }) => {
   await page.goto("/");
   const input = page.getByTestId("column-col-done").getByLabel("Column title");

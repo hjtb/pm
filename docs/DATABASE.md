@@ -29,8 +29,17 @@ CREATE TABLE IF NOT EXISTS activity (
     source     TEXT NOT NULL,
     summary    TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS api_tokens (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    name       TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
 ```
 
+- `api_tokens` holds tokens for the MCP server. Only the sha256 of each token is stored (tokens are long random strings, so a fast hash is enough); the token itself is shown once on creation. Deleting a row revokes the token.
 - `activity` records one row per board change (source `user`, `ai` or `mcp`). `save_board` diffs the stored board against the new one and writes the rows in the same transaction as the board.
 - `users` holds accounts. `password_hash` is scrypt with a random 16-byte salt, stored as `salt:hash` in hex. It is nullable because databases from before accounts existed get the column added by `ALTER TABLE`; the demo account `user` / `password` is then given a hash. Signing up creates a row; the first board read seeds the default board.
 - `boards.user_id` is `UNIQUE`, giving one board per user. Dropping that constraint is all that is needed for multiple boards later.
