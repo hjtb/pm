@@ -57,6 +57,20 @@ export const saveBoard = async (board: BoardData) => {
   }
 };
 
+export type ActivityEntry = {
+  created_at: string;
+  source: "user" | "ai" | "mcp";
+  summary: string;
+};
+
+export const getActivity = async (): Promise<ActivityEntry[]> => {
+  const response = await fetch("/api/activity");
+  if (!response.ok) {
+    throw new Error(`Failed to load activity: ${response.status}`);
+  }
+  return response.json();
+};
+
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
 export const sendChat = async (

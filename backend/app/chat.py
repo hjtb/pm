@@ -24,5 +24,5 @@ class ChatResponse(BaseModel):
 def chat(request: ChatRequest, username: Annotated[str, Depends(current_user)]) -> ChatResponse:
     reply, board = ai.chat(db.get_board(username), request.history, request.message)
     if board is not None:
-        db.save_board(username, board)
+        db.save_board(username, board, source="ai")
     return ChatResponse(reply=reply, board=board)

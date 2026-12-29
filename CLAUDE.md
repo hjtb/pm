@@ -39,7 +39,7 @@ One Docker image: a Node stage builds the Next.js static export, then a Python 3
 
 The board is a single JSON blob per user in SQLite (`DB_PATH`, `/app/data/app.db` in the container). Its shape is `{columns: [...], cards: {id: card}}` with columns holding ordered `cardIds`; it is defined three times and must stay in sync: TypeScript types in `frontend/src/lib/kanban.ts`, Pydantic models in `backend/app/models.py` (which enforce the five fixed column ids in order and that every card is in exactly one column), and `docs/board.schema.json`.
 
-The frontend always saves the whole board (`PUT /api/board`) after every change; there are no per-card endpoints.
+The frontend always saves the whole board (`PUT /api/board`) after every change; there are no per-card endpoints. Every save (UI, AI or MCP) goes through `db.save_board`, which records one `activity` row per change.
 
 AI chat (`POST /api/chat`): chat history lives only in browser state and is sent with each request. The backend sends the current board, history and message to OpenRouter (OpenAI SDK, model from `OPENROUTER_MODEL`) requesting strict structured output `{reply, board | null}`. Because strict JSON schemas cannot express the `cards` dict, the AI sees and returns a nested board (cards inside columns); `to_ai_board` / `from_ai_board` in `backend/app/ai.py` convert. An AI board that fails validation is not saved. When a board is returned, the frontend replaces its state without re-saving (the backend already saved it).
 

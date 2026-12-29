@@ -6,6 +6,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from app.activity import Source, describe_changes
 from app.models import DEFAULT_BOARD, Board
 
 DEMO_USERNAME = "user"
@@ -23,6 +24,13 @@ CREATE TABLE IF NOT EXISTS boards (
     user_id    INTEGER NOT NULL UNIQUE REFERENCES users(id),
     data       TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS activity (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    source     TEXT NOT NULL,
+    summary    TEXT NOT NULL
 );
 """
 
@@ -103,17 +111,42 @@ def _save(conn: sqlite3.Connection, user_id: int, board: Board) -> None:
     )
 
 
+def _load(conn: sqlite3.Connection, user_id: int) -> Board | None:
+    row = conn.execute("SELECT data FROM boards WHERE user_id = ?", (user_id,)).fetchone()
+    return Board.model_validate_json(row[0]) if row else None
+
+
 def get_board(username: str) -> Board:
     with closing(connect()) as conn, conn:
         user_id = _user_id(conn, username)
-        row = conn.execute("SELECT data FROM boards WHERE user_id = ?", (user_id,)).fetchone()
-        if row:
-            return Board.model_validate_json(row[0])
+        board = _load(conn, user_id)
+        if board:
+            return board
         _save(conn, user_id, DEFAULT_BOARD)
         return DEFAULT_BOARD
 
 
-def save_board(username: str, board: Board) -> Board:
+def save_board(username: str, board: Board, source: Source = "user") -> Board:
+    """Saves the board and records one activity entry per change, in one transaction."""
     with closing(connect()) as conn, conn:
-        _save(conn, _user_id(conn, username), board)
+        conn.execute("BEGIN IMMEDIATE")  # so a parallel save cannot change the board mid-diff
+        user_id = _user_id(conn, username)
+        old = _load(conn, user_id) or DEFAULT_BOARD
+        conn.executemany(
+            "INSERT INTO activity (user_id, source, summary) VALUES (?, ?, ?)",
+            [(user_id, source, summary) for summary in describe_changes(old, board)],
+        )
+        _save(conn, user_id, board)
     return board
+
+
+def get_activity(username: str, limit: int = 50) -> list[dict]:
+    with closing(connect()) as conn:
+        rows = conn.execute(
+            """
+            SELECT created_at, source, summary FROM activity
+            WHERE user_id = ? ORDER BY id DESC LIMIT ?
+            """,
+            (_user_id(conn, username), limit),
+        ).fetchall()
+    return [{"created_at": row[0], "source": row[1], "summary": row[2]} for row in rows]

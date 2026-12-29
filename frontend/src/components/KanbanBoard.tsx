@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { LogOut } from "lucide-react";
+import { History, LogOut } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -18,6 +18,7 @@ import {
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { ChatSidebar } from "@/components/ChatSidebar";
+import { ActivityPanel } from "@/components/ActivityPanel";
 import { MusicToggle } from "@/components/MusicToggle";
 import { createId, moveCard, type BoardData } from "@/lib/kanban";
 import { getBoard, saveBoard } from "@/lib/api";
@@ -42,6 +43,7 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
   const [saveFailed, setSaveFailed] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [isAiPending, setIsAiPending] = useState(false);
+  const [showActivity, setShowActivity] = useState(false);
   // Saves run one at a time, in order, so an older board can never overwrite a newer one.
   const saveQueue = useRef(Promise.resolve());
 
@@ -170,6 +172,16 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
             <MusicToggle />
             <button
               type="button"
+              onClick={() => setShowActivity(!showActivity)}
+              aria-label="Activity"
+              aria-pressed={showActivity}
+              title="Activity"
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--stroke)] text-[var(--muted)] transition hover:border-[var(--cyan)] hover:text-[var(--cyan)] hover:shadow-[var(--glow)]"
+            >
+              <History size={16} />
+            </button>
+            <button
+              type="button"
               onClick={onLogout}
               aria-label="Log out"
               title="Log out"
@@ -179,6 +191,8 @@ export const KanbanBoard = ({ onLogout }: KanbanBoardProps) => {
             </button>
           </div>
         </header>
+
+        {showActivity && <ActivityPanel onClose={() => setShowActivity(false)} />}
 
         {saveFailed && (
           <p

@@ -130,6 +130,19 @@ test("deletes a card and it persists", async ({ page }) => {
   await expect(page.getByTestId("card-card-7")).toHaveCount(0);
 });
 
+test("activity panel lists a change", async ({ page }) => {
+  await page.goto("/");
+  const saved = waitForSave(page);
+  await page.getByRole("button", { name: "Delete Ship marketing page", exact: true }).click();
+  await saved;
+
+  await page.getByRole("button", { name: "Activity", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Activity" });
+  await expect(panel.getByText('Deleted card "Ship marketing page" from Done').first()).toBeVisible();
+  await panel.getByRole("button", { name: "Close activity" }).click();
+  await expect(panel).toHaveCount(0);
+});
+
 test("renames a column and it persists", async ({ page }) => {
   await page.goto("/");
   const input = page.getByTestId("column-col-done").getByLabel("Column title");

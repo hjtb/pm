@@ -28,11 +28,11 @@ Spec for an automated loop. Each pass does the next unchecked part below, end to
 
 ## Part 2: Activity history
 
-- [ ] `activity` table: id, user_id, created_at, source (`user`, `ai`, `mcp`), summary text
-- [ ] On every board save, the backend diffs old and new boards and records one entry per change: card added, edited, moved (from column to column), deleted, column renamed. Same code path for the UI, AI chat and MCP
-- [ ] `GET /api/activity` returns the latest 50 entries for the signed-in user, newest first
-- [ ] Frontend: header button opens an Activity panel listing entries (time, source, summary); refreshes when opened
-- [ ] Tests for the diff function and the endpoint
+- [x] `activity` table: id, user_id, created_at, source (`user`, `ai`, `mcp`), summary text
+- [x] On every board save, the backend diffs old and new boards and records one entry per change: card added, edited, moved (from column to column), deleted, column renamed. Same code path for the UI, AI chat and MCP
+- [x] `GET /api/activity` returns the latest 50 entries for the signed-in user, newest first
+- [x] Frontend: header button opens an Activity panel listing entries (time, source, summary); refreshes when opened
+- [x] Tests for the diff function and the endpoint
 
 ## Part 3: Search and filter
 

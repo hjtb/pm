@@ -22,8 +22,16 @@ CREATE TABLE IF NOT EXISTS boards (
     data       TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS activity (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    source     TEXT NOT NULL,
+    summary    TEXT NOT NULL
+);
 ```
 
+- `activity` records one row per board change (source `user`, `ai` or `mcp`). `save_board` diffs the stored board against the new one and writes the rows in the same transaction as the board.
 - `users` holds accounts. `password_hash` is scrypt with a random 16-byte salt, stored as `salt:hash` in hex. It is nullable because databases from before accounts existed get the column added by `ALTER TABLE`; the demo account `user` / `password` is then given a hash. Signing up creates a row; the first board read seeds the default board.
 - `boards.user_id` is `UNIQUE`, giving one board per user. Dropping that constraint is all that is needed for multiple boards later.
 - `boards.data` holds the board JSON described in [board.schema.json](board.schema.json), the same shape as the frontend `BoardData` type.
